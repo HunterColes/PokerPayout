@@ -18,6 +18,9 @@ GitHub releases. No ads, no accounts, no internet permission.
 Jetpack Compose (Material 3), Hilt, MVI (`*Intent`, `*UiState`, `*ViewModel`), SharedPreferences.
 Screens are a thin route plus a stateless `*Content(state, onIntent)` composable.
 
+The iPhone app is in `ios/` (Swift, its own Xcode project, no part in the Gradle build); read
+`ios/CLAUDE.md` before working there.
+
 ## Conventions
 
 - **Money is whole cents (`Long`)** everywhere (`core/utils/Money.kt`). One payout calculation

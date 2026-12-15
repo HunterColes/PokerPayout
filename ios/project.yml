@@ -1,0 +1,67 @@
+name: PokerPayout
+options:
+  bundleIdPrefix: ca.fatline
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: APM4KN6ALX  # Fatline, as the other apps
+    CODE_SIGN_STYLE: Automatic
+packages:
+  # The logic ported from the Android app (no UI); `swift test` in PokerPayoutKit runs its tests.
+  PokerPayoutKit:
+    path: PokerPayoutKit
+targets:
+  PokerPayout:
+    type: application
+    platform: iOS
+    sources: [PokerPayout, Shared]
+    info:
+      path: PokerPayout/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # The launch screen is the app's black, not white (Assets.xcassets/LaunchBackground)
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        # Phase 5: the clock on the Lock Screen and in the Dynamic Island
+        NSSupportsLiveActivities: true
+        # Tools > Music plays on with the screen locked and in the background
+        UIBackgroundModes: [audio]
+        # No encryption beyond Apple's own (HTTPS isn't even used): no export paperwork for TestFlight
+        ITSAppUsesNonExemptEncryption: false
+    dependencies:
+      - package: PokerPayoutKit
+      - target: PokerPayoutWidgets
+    settings:
+      base:
+        # The paid Android app's ID. Permanent once it is registered with Apple.
+        PRODUCT_BUNDLE_IDENTIFIER: ca.fatline.pokerpayout
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Poker Payout
+        # Android's icon, drawn at 1024 px by scripts/make-icon.swift
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        TARGETED_DEVICE_FAMILY: "1"
+  # The Live Activity (phase 5): the clock on the Lock Screen and in the Dynamic Island.
+  PokerPayoutWidgets:
+    type: app-extension
+    platform: iOS
+    sources: [PokerPayoutWidgets, Shared]
+    info:
+      path: PokerPayoutWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Poker Payout
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ca.fatline.pokerpayout.widgets
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES

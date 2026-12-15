@@ -234,6 +234,9 @@ cd PokerPayout
 ./gradlew assembleDebug    # the APK lands in app/build/outputs/apk/debug/
 ```
 
+The iPhone version is in [`ios/`](ios/PLAN.md) and builds separately, on a Mac with Xcode. It isn't on the
+App Store yet.
+
 ### Run the tests
 
 ```bash

@@ -29,7 +29,11 @@ public struct SystemTimeSource: TimeSource {
     public init() {}
 
     public func elapsedRealtimeMillis() -> Int64 {
+        #if canImport(Darwin)
         Int64(clock_gettime_nsec_np(CLOCK_MONOTONIC) / 1_000_000)
+        #else
+        0
+        #endif
     }
 
     public func wallClockMillis() -> Int64 {
@@ -37,10 +41,14 @@ public struct SystemTimeSource: TimeSource {
     }
 
     public func bootCount() -> Int {
+        #if canImport(Darwin)
         var bootTime = timeval()
         var size = MemoryLayout<timeval>.size
         guard sysctlbyname("kern.boottime", &bootTime, &size, nil, 0) == 0 else { return -1 }
         return Int(bootTime.tv_sec)
+        #else
+        return -1
+        #endif
     }
 
     /// iOS moves the boot time along when the phone's time is changed, by hand or from the network, so a

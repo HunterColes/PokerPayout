@@ -237,5 +237,11 @@ public enum PresetCodec {
 
 extension NSNumber {
     /// True for a JSON `true` or `false`, which Foundation also hands over as an NSNumber.
-    var isBool: Bool { CFGetTypeID(self) == CFBooleanGetTypeID() }
+    var isBool: Bool {
+        #if canImport(Darwin)
+        CFGetTypeID(self) == CFBooleanGetTypeID()
+        #else
+        String(cString: objCType) == "c"  // Linux, where CI runs these tests
+        #endif
+    }
 }

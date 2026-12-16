@@ -72,7 +72,7 @@ public indirect enum JSONValue: Equatable, Sendable {
         case let text as String:
             return .string(text)
         case let number as NSNumber:
-            if CFGetTypeID(number) == CFBooleanGetTypeID() { return .bool(number.boolValue) }
+            if number.isBool { return .bool(number.boolValue) }
             let type = String(cString: number.objCType)
             if ["c", "s", "i", "l", "q", "C", "S", "I", "L", "Q"].contains(type) { return .integer(number.int64Value) }
             return .number(number.doubleValue)

@@ -1,0 +1,60 @@
+name: gate
+# The check a pull request must pass before it can merge into master on the forge (GitHub runs .github/workflows).
+# One job, so there is one name to require. It looks at what the pull request changes:
+#   ios/            the logic tests (swift test in ios/PokerPayoutKit, on Linux); the app itself needs a Mac to build
+#   documentation   nothing to run (scripts/ci/docs-only.sh's list)
+#   anything else   tools/check.sh: unit tests with the screenshot goldens, lint, detekt
+# It always runs and reports: a required check that never reports would block the merge for good.
+# No `uses:`, so no action is fetched; checkout is plain git with the job's own token, in the environment only.
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+concurrency:
+  group: gate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  gate:
+    name: gate
+    runs-on: android
+    timeout-minutes: 45
+    steps:
+      - name: checkout
+        env:
+          TOKEN: ${{ github.token }}
+          SERVER: ${{ github.server_url }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          [[ "$SERVER" =~ ^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?$ && "$REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ &&
+             "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "checkout: unexpected server, repo or sha"; exit 1; }
+          export GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0="http.$SERVER/.extraHeader" GIT_CONFIG_VALUE_0="Authorization: token $TOKEN" \
+            GIT_CONFIG_KEY_1="http.$SERVER/.followRedirects" GIT_CONFIG_VALUE_1=false GIT_TERMINAL_PROMPT=0
+          git init -q .
+          git remote add origin "$SERVER/$REPO.git"
+          git fetch -q origin +refs/heads/master:refs/remotes/origin/master "$SHA"
+          git checkout -q --detach "$SHA"
+          # What would land: the pull request merged into master as it is now. A conflict fails here.
+          git -c user.name=gate -c user.email=gate@noreply.invalid merge -q --no-edit origin/master
+      - name: what changed
+        id: changes
+        run: |
+          files="$(git -c core.quotePath=false diff --no-renames --name-only origin/master HEAD --)"
+          printf '%s\n' "$files" | head -40
+          android=true swift=true
+          if [[ -n "$files" ]]; then
+            if git diff --quiet origin/master HEAD -- ios/; then swift=false; fi
+            # Only ios/, or only documentation: the Android gate has nothing to say. Both at once still runs it.
+            [[ "$(env -u GITHUB_ACTIONS scripts/ci/docs-only.sh origin/master HEAD | tail -1)" != docs_only=true ]] &&
+              grep -qv '^ios/' <<<"$files" || android=false
+          fi
+          echo "android=$android swift=$swift" | tee /dev/stderr | tr ' ' '\n' >>"$GITHUB_OUTPUT"
+      - name: iPhone logic tests
+        if: steps.changes.outputs.swift == 'true'
+        run: cd ios/PokerPayoutKit && swift test
+      - name: Android gate
+        if: steps.changes.outputs.android == 'true'
+        # The whole gate by name, to add the cap: with more workers the test JVMs outgrow the runner's 8 GB.
+        run: bash tools/check.sh testDebugUnitTest lintDebug detekt --max-workers=2

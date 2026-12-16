@@ -12,7 +12,11 @@ private let positive = ChipDistributionCurve.positiveLinear
 private let exponential = ChipDistributionCurve.exponentialDecay
 private let standard = [1, 5, 10, 20, 25, 50, 100, 250, 500, 1_000, 2_000, 5_000]
 /// Hang guard, not a benchmark: the old optimizer took more than 60 s on these inputs.
+#if canImport(Darwin)
 private let perCallBudgetMs = 500.0
+#else
+private let perCallBudgetMs = 5_000.0  // the forge's shared CI machine, where one call was seen to take 900 ms
+#endif
 
 private func optimize(_ target: Int, _ smallest: Int, _ count: Int, _ curve: ChipDistributionCurve) -> ChipDistributionOutcome {
     ChipDistributionOptimizer.optimize(targetValue: target, smallestChip: smallest, denominationCount: count, curve: curve)

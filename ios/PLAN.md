@@ -348,10 +348,32 @@ These replace Android's live-clock notification and foreground service, which iO
 - **Decided (Hunter, 2026-12-15):** it ships from Fatline's Apple account (`DEVELOPMENT_TEAM`
   `APM4KN6ALX`, as the other apps), with the paid Android app's ID, `ca.fatline.pokerpayout`
   (`.widgets` for the Live Activity). Decided (2026-11-26): its own version numbers, from 0.1.
-  Still open: the App Store name ("Poker Payout", if free on the Store).
-- **Then, for TestFlight:** create the app in App Store Connect under that bundle id; archive (Xcode: Product >
-  Archive, or `xcodebuild archive` with the scheme, `-configuration Release`) and upload; add Trevor
-  and Hunter as internal testers. Screenshots for the Store can come from the simulator later.
+  The App Store name is "Poker Payout: Blind Timer" (it can still change before release).
+- **On TestFlight (2026-12-16, branch `fix/ios-testflight-on-master`):** App Store Connect record "Poker Payout: Blind Timer", Apple ID
+  6848262691, SKU `poker-payout`, English (Canada), full team access. First build 0.1 (202612161803), uploaded with `scripts/testflight`.
+  Internal group "Fatline" with Trevor in it, automatic distribution on. Hunter isn't added (that sends an invitation: Trevor's yes first).
+  - The signing team is Fatline's (`APM4KN6ALX`). There are no entitlements or app groups.
+  - Compared with Hunter's paid Play edition (`origin/play-store`): the Tools footer never said "free" and there are no donation
+    links. Added its About group: Privacy policy (opens fatline.ca/apps/poker-payout/privacy) and Licences (the MIT notice and the
+    font's OFL; the Apache License there is for Android libraries the iPhone app doesn't use).
+  - The simulator is silent unless launched with `-sound` (`State/SimulatorSound.swift`).
+  - Checked 2026-12-15, before joining master's app: `swift test` (559 tests), the unsigned Release build (no compiler warnings, no demo code), and in the simulator the running
+    clock, About, Licences and the privacy link. Not checked: a signed archive, or any sound on a real iPhone.
+  - The App Store listing, the iPhone privacy wording and the support page are drafted in `store/`.
+- **Sounds: both packs have an open rights question.** The app bundles `blind_level_up.caf` (Classic, converted from Android's
+  `blind_level_up.ogg`) and the seven `cue_chimes_*.caf` (Chimes, the default; ElevenLabs, made by Hunter 2026-10-31). Classic has no source or licence on
+  record: Hunter's commit 00265fc (2025-12-13) added the WAV, and the file names no author. ElevenLabs' help pages say only output made on a
+  paid plan may be used commercially, so Chimes depends on the plan Hunter had that day. If Chimes clears and Classic doesn't,
+  remove Classic (saved "classic" choices must then fall back to Chimes).
+- **Only Trevor or Hunter can do:**
+  1. Hunter: where `blind_level_up` came from, and whether his ElevenLabs plan on 2026-10-31 was a paid one.
+  2. Written permission to sell from Joshua Glenn and from Trevor, and Hunter's assignment to Fatline.
+  3. Hunter: add the iPhone wording to the live privacy page (it describes only Android) and put up a support page.
+  4. Paid or free on iPhone, and the price (recommended: CA$4.99 once, as on Play). Paid needs the Paid Apps Agreement.
+- 1 to 4 are needed before it is sold, not for internal testing.
+- **On Android, not on iPhone (not built: Trevor's call).** The Play branch adds nothing else to port (API 36 and tablet changes). From
+  before it: Run it out sideways; the cards' flip; Pause on the live clock outside the app; a note in Tools, with a button, when
+  notifications are off; Reset to defaults before the clock starts; the Odds and Seat draw settings and the currency in backups.
 
 ### 8. Tools tab
 In the Android order: Chip set and Seat draw; Odds and Run it out, Side pots, Hand ranks; Split
@@ -454,11 +476,17 @@ the prizes (ICM, chip chop) and History; Sound and Settings (Currency, Backup). 
   one (its copy deleted), the clock starting and pausing the music, the Tools row's button, and the
   list, song and place coming back after a relaunch.
 - **Still to port:** nothing; the Tools tab is done.
-- **Review before merging (2026-12-15), not yet built on a Mac or tried on a phone:** Undo after a
+- **Review before merging (2026-12-15); built on a Mac 2026-12-16 (560 tests, the simulator and unsigned Release builds, no warnings), checked in the simulator the same day, not yet on a phone:** Undo after a
   restored backup, late entries that could overwrite each other, late entries missing from a backup on
   Android, crashes when removing a player while typing (Side pots, Seat draw), notifications on the very
   first start, one sound per change with the music on, a changed phone time no longer moves the clock,
   and unreadable nights and presets are kept.
+  - Checked in the simulator (2026-12-16): notifications refused before Allow are scheduled again after it; a late entry keeps its seat
+    when the player count goes up (the new seat takes the next number); after restoring a backup the Bank is the file's and Undo is off;
+    removing a player while typing in their field, in Side pots and in Seat draw, doesn't crash. Not tried: a late entry's backup opened
+    on Android, a changed phone time, unreadable nights and presets.
+  - On Trevor's dev iPhone (11 Pro Max, 2026-12-16, a debug build): "sounds work".
+  - On Trevor's main iPhone (13 Pro Max) from TestFlight, 2026-12-16: the Lock Screen clock and a level change over his own music both work.
   - To check on a phone: first start, allow notifications, lock it; music on and the phone locked, one
     sound per change; music stopped from the Lock Screen just before a change, the change still sounds;
     removing a player while typing; the Live Activity.

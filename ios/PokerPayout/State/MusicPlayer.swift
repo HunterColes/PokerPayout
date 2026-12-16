@@ -270,7 +270,7 @@ final class MusicPlayer: NSObject {
     }
 
     private func applyVolume() {
-        player?.volume = MusicVolume.of(volume, quiet: quiet, ducked: cueDucked)
+        player?.volume = SimulatorSound.silent ? 0 : MusicVolume.of(volume, quiet: quiet, ducked: cueDucked)
     }
 
     private func releasePlayer() {

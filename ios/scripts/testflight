@@ -1,0 +1,43 @@
+#!/bin/bash
+# Archive Poker Payout and upload it to App Store Connect for TestFlight (the Live Activity goes with it).
+#   scripts/testflight           archive and upload
+#   scripts/testflight --check   archive and export locally only (no upload)
+# The build number is the current time (UTC), so every upload is new.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+OUT=build/testflight
+BUILD=$(date -u +%Y%m%d%H%M)
+DEST=upload
+case "${1:-}" in
+  "") ;;
+  --check) DEST=export ;;
+  *) echo "usage: scripts/testflight [--check]" >&2; exit 2 ;;
+esac
+
+rm -rf "$OUT" && mkdir -p "$OUT"
+xcodegen generate --quiet
+
+cat > "$OUT/ExportOptions.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>method</key><string>app-store-connect</string>
+  <key>destination</key><string>$DEST</string>
+  <key>teamID</key><string>APM4KN6ALX</string>
+  <key>signingStyle</key><string>automatic</string>
+  <key>manageAppVersionAndBuildNumber</key><false/>
+  <key>uploadSymbols</key><true/>
+</dict></plist>
+PLIST
+
+xcodebuild archive -project PokerPayout.xcodeproj -scheme PokerPayout -configuration Release \
+  -destination 'generic/platform=iOS' -archivePath "$OUT/PokerPayout.xcarchive" \
+  CURRENT_PROJECT_VERSION="$BUILD" -allowProvisioningUpdates -quiet
+xcodebuild -exportArchive -archivePath "$OUT/PokerPayout.xcarchive" \
+  -exportOptionsPlist "$OUT/ExportOptions.plist" -exportPath "$OUT/export" -allowProvisioningUpdates -quiet
+if [ "$DEST" = upload ]; then
+  echo "Uploaded build $BUILD. It shows in TestFlight after Apple finishes processing (usually 5-15 minutes)."
+else
+  echo "Exported build $BUILD to $OUT/export (not uploaded)."
+fi

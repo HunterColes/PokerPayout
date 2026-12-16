@@ -136,7 +136,7 @@ final class CuePlayer: NSObject, AVAudioPlayerDelegate {
         player?.stop()
         player = try? AVAudioPlayer(contentsOf: url)
         player?.delegate = self
-        player?.volume = PhoneSettings.volume
+        player?.volume = SimulatorSound.silent ? 0 : PhoneSettings.volume
         if offset > 0 { player?.currentTime = offset }
         if player?.play() != true { music.cueEnded() }
     }

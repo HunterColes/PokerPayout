@@ -32,8 +32,12 @@ To look at a screen with a night already recorded, relaunch a debug build with a
 replaces the saved state (`State/DemoNight.swift`):
 
 ```bash
-xcrun simctl launch booted ca.fatline.pokerpayout -demo finished   # or -demo setup, -demo payouts, -demo endgame, -demo mystery, -demo history; add -noteSeconds 60 to keep the Undo note up, or -demoSecondsLeft 40 (with endgame) to watch a level change come
+xcrun simctl launch booted ca.fatline.pokerpayout -mute -demo finished   # or -demo setup, -demo payouts, -demo endgame, -demo mystery, -demo history; add -noteSeconds 60 to keep the Undo note up, or -demoSecondsLeft 40 (with endgame) to watch a level change come
 ```
+
+The simulator is silent unless launched with `-sound` (`State/SimulatorSound.swift`): use it only when Trevor asks to hear it.
+
+TestFlight: `scripts/testflight` archives and uploads (build number = UTC time); `scripts/testflight --check` stops before the upload.
 
 ## App layout
 

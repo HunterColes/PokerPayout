@@ -94,7 +94,7 @@ final class LiveClock {
             let (title, body) = Self.words(cue, timeline)
             content.title = title
             content.body = body
-            if !muted, cue != playedByApp, let file = cue.kind == .sound && Self.changeEvents.contains(cue.event) ? custom?.0 ?? pack.file(for: cue.event) : pack.file(for: cue.event) {
+            if !muted, !SimulatorSound.silent, cue != playedByApp, let file = cue.kind == .sound && Self.changeEvents.contains(cue.event) ? custom?.0 ?? pack.file(for: cue.event) : pack.file(for: cue.event) {
                 content.sound = UNNotificationSound(named: UNNotificationSoundName(file))
             }
             content.interruptionLevel = .active

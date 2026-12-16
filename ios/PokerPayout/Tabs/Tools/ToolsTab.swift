@@ -3,14 +3,15 @@ import SwiftUI
 
 /// A page of the Tools tab.
 enum ToolRoute: Hashable {
-    case history, night(Int64), handRanks, sidePots, currency, seatDraw, deal, chipSet, odds, music
+    case history, night(Int64), handRanks, sidePots, currency, seatDraw, deal, chipSet, odds, music, licences
 }
 
 /// The Tools tab (S7, Android's ToolsHomeScreen.kt): the tools in the order of a night (before the game,
-/// during play, the end of the night), then sound, then the settings (currency and backup), then the
-/// app's promise.
+/// during play, the end of the night), then sound, then the settings (currency and backup), then
+/// About (the paid edition's privacy policy and licences, from app-play), then the app's promise.
 struct ToolsTab: View {
     @Environment(AppStore.self) private var store
+    @Environment(\.openURL) private var openURL
     @State private var note: HistoryNote?
     @State private var showSound = false
     @State private var showBackup = false
@@ -18,6 +19,9 @@ struct ToolsTab: View {
     @AppStorage(PhoneSettings.soundPackKey) private var packId = SoundPack.standard.id
     @AppStorage(PhoneSettings.vibrateKey) private var vibrate = true
     @AppStorage(PhoneSettings.flashKey) private var flash = true
+
+    /// The page the App Store listing links too.
+    private static let privacyPolicy = URL(string: "https://fatline.ca/apps/poker-payout/privacy")!
 
     var body: some View {
         @Bindable var store = store
@@ -46,6 +50,9 @@ struct ToolsTab: View {
                             store.toolsPath.append(.currency)
                         }
                         row("externaldrive.fill", "Backup", "Save everything to a file, or restore from one") { showBackup = true }
+                        heading("About")
+                        row("hand.raised.fill", "Privacy policy", "Opens fatline.ca/apps/poker-payout/privacy in your browser") { openURL(Self.privacyPolicy) }
+                        row("doc.text.fill", "Licences", "For Poker Payout and what it is built with") { store.toolsPath.append(.licences) }
                         Text("No ads, no accounts, no tracking.\nNo internet access · v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
                             .font(PokerType.bodySmall).foregroundStyle(PokerColors.chalk)
                             .frame(maxWidth: .infinity)
@@ -71,6 +78,7 @@ struct ToolsTab: View {
                 case .chipSet: ChipSetScreen { note = $0 }
                 case .odds: OddsScreen { note = $0 }
                 case .music: MusicScreen()
+                case .licences: LicencesScreen()
                 }
             }
         }

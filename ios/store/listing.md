@@ -107,6 +107,8 @@ What to test:
 > Bank, pay the winners and settle up. Please listen for the sounds: Classic and Chimes, with the app open and with the phone locked.
 
 ## Screenshots (6.9-inch iPhone, from the simulator with the demo nights)
+Made: upload the eight PNGs in [screenshots/](screenshots/), in order.
+
 1. The running clock. "Blinds that rise on time"
 2. The table view, sideways. "Big digits for the whole table"
 3. The Bank. "Who paid, who's out"

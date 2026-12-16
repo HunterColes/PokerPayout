@@ -124,8 +124,7 @@ Swift's `@Observable` models, with one per tab like the Android ViewModels.
     bounties card, and Share as text. Checked in the simulator against S6_payouts_standard and
     S6_payouts_finished: same numbers and layout. Debug builds take `-demo payouts` or
     `-demo finished` to load that night.
-  - Still to do on Payouts: the structure editor sheet (the pencil; Android's
-    PayoutStructureSheet) and "Save this night" (with History). The launch screen is still white.
+  - Done since: the structure editor sheet (the pencil) and "Save this night" (with History).
   - Tournament setup (before the start, S1): the ready ticket, Presets (the four starters load
     through the Kit's `CurrentSetup`, asking first when they would replace the host's choices),
     players, the money section (buy-in, bounty and its type with the mystery envelopes, rebuy and
@@ -349,7 +348,7 @@ These replace Android's live-clock notification and foreground service, which iO
   `APM4KN6ALX`, as the other apps), with the paid Android app's ID, `ca.fatline.pokerpayout`
   (`.widgets` for the Live Activity). Decided (2026-11-26): its own version numbers, from 0.1.
   The App Store name is "Poker Payout: Blind Timer" (it can still change before release).
-- **On TestFlight (2026-12-16, branch `fix/ios-testflight-on-master`):** App Store Connect record "Poker Payout: Blind Timer", Apple ID
+- **On TestFlight (2026-12-16; merged into `master` the same day, #84):** App Store Connect record "Poker Payout: Blind Timer", Apple ID
   6848262691, SKU `poker-payout`, English (Canada), full team access. First build 0.1 (202612161803), uploaded with `scripts/testflight`.
   Internal group "Fatline" with Trevor in it, automatic distribution on. Hunter isn't added (that sends an invitation: Trevor's yes first).
   - The signing team is Fatline's (`APM4KN6ALX`). There are no entitlements or app groups.
@@ -360,6 +359,7 @@ These replace Android's live-clock notification and foreground service, which iO
   - Checked 2026-12-15, before joining master's app: `swift test` (559 tests), the unsigned Release build (no compiler warnings, no demo code), and in the simulator the running
     clock, About, Licences and the privacy link. Not checked: a signed archive, or any sound on a real iPhone.
   - The App Store listing, the iPhone privacy wording and the support page are drafted in `store/`.
+  - The eight App Store screenshots are made (`store/screenshots/`, with how to take them again in its README).
 - **Sounds: both packs have an open rights question.** The app bundles `blind_level_up.caf` (Classic, converted from Android's
   `blind_level_up.ogg`) and the seven `cue_chimes_*.caf` (Chimes, the default; ElevenLabs, made by Hunter 2026-10-31). Classic has no source or licence on
   record: Hunter's commit 00265fc (2025-12-13) added the WAV, and the file names no author. ElevenLabs' help pages say only output made on a
@@ -484,7 +484,9 @@ the prizes (ICM, chip chop) and History; Sound and Settings (Currency, Backup). 
   - Checked in the simulator (2026-12-16): notifications refused before Allow are scheduled again after it; a late entry keeps its seat
     when the player count goes up (the new seat takes the next number); after restoring a backup the Bank is the file's and Undo is off;
     removing a player while typing in their field, in Side pots and in Seat draw, doesn't crash. Not tried: a late entry's backup opened
-    on Android, a changed phone time, unreadable nights and presets.
+    on Android, a changed phone time.
+  - Checked in the simulator (2026-12-16, on `master` after the merge): a damaged night and preset, and ones from a newer format, aren't
+    shown and are still in the file after saving a night and a preset; a file that is damaged whole is kept beside as `.unreadable`.
   - On Trevor's dev iPhone (11 Pro Max, 2026-12-16, a debug build): "sounds work".
   - On Trevor's main iPhone (13 Pro Max) from TestFlight, 2026-12-16: the Lock Screen clock and a level change over his own music both work.
   - To check on a phone: first start, allow notifications, lock it; music on and the phone locked, one

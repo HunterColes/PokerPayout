@@ -360,11 +360,9 @@ These replace Android's live-clock notification and foreground service, which iO
     clock, About, Licences and the privacy link. Not checked: a signed archive, or any sound on a real iPhone.
   - The App Store listing, the iPhone privacy wording and the support page are drafted in `store/`.
   - The eight App Store screenshots are made (`store/screenshots/`, with how to take them again in its README).
-- **Sounds: both packs have an open rights question.** The app bundles `blind_level_up.caf` (Classic, converted from Android's
-  `blind_level_up.ogg`) and the seven `cue_chimes_*.caf` (Chimes, the default; ElevenLabs, made by Hunter 2026-10-31). Classic has no source or licence on
-  record: Hunter's commit 00265fc (2025-12-13) added the WAV, and the file names no author. ElevenLabs' help pages say only output made on a
-  paid plan may be used commercially, so Chimes depends on the plan Hunter had that day. If Chimes clears and Classic doesn't,
-  remove Classic (saved "classic" choices must then fall back to Chimes).
+- **Sounds: the rights question is settled (2026-12-16), so item 1 below is done.** Classic's `blind_level_up.caf` is a new sound, generated
+  for Fatline from a written description, so where the old one came from no longer matters. The seven `cue_chimes_*.caf` (Chimes, the
+  default) were made by Hunter on a paid ElevenLabs plan. Sources and licences: `docs/SOUNDS.md`, "Bundled audio".
 - **Only Trevor or Hunter can do:**
   1. Hunter: where `blind_level_up` came from, and whether his ElevenLabs plan on 2026-10-31 was a paid one.
   2. Written permission to sell from Joshua Glenn and from Trevor, and Hunter's assignment to Fatline.

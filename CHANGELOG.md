@@ -3,6 +3,11 @@
 Versions on master step up as each batch of work lands; a version is published (GitHub release, then
 F-Droid) only when it has a tag. Published versions link to their release notes.
 
+### Next (on master, not published)
+
+- **Blinds are up:** the Classic sound is new, with the same deep swell as before, a little warmer.
+- **Game over:** the Chimes sound fades in and is quieter, so it no longer makes you jump.
+
 ## [1.4.28](https://github.com/HunterColes/PokerPayout/releases/tag/v1.4.28) (2026-11-02)
 
 Published as 1.4.28 (versionCode 69): 1.4.27 plus the device tour fixes, since release.sh steps

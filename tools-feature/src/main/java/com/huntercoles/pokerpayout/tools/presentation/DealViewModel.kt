@@ -39,7 +39,13 @@ data class DealUiState(
     val payouts: List<Long> = emptyList(),
     val typed: List<Long?> = emptyList(),
     val forWinnerCents: Long? = null,
+    /** Every chip sold tonight, to check the stacks typed against; 0 when unknown. */
+    val chipsInPlay: Long = 0L,
 ) {
+    /** The chips typed so far; shown beside [chipsInPlay] while the players are the Bank's. */
+    val chipsTyped: Long get() = players.sumOf { it.chips ?: 0L }
+    val showChipCount: Boolean get() = fromBank && chipsInPlay > 0L && chipsTyped > 0L
+
     val prizes: List<Long> = List(players.size) { place ->
         when (source) {
             PrizeSource.Payouts -> payouts.getOrElse(place) { 0L }
@@ -121,7 +127,7 @@ class DealViewModel @Inject constructor(
         // tonight again, so players knocked out since it was opened are gone from it.
         val now = tonight.tonight()
         val kept = memory.deal?.takeUnless { it.nothingTyped }
-        _uiState = MutableStateFlow(kept?.copy(payouts = now.prizes) ?: fresh(now))
+        _uiState = MutableStateFlow(kept?.copy(payouts = now.prizes, chipsInPlay = now.chipsInPlay) ?: fresh(now))
         uiState = _uiState.asStateFlow()
     }
 
@@ -193,6 +199,7 @@ class DealViewModel @Inject constructor(
             fromBank = bank != null,
             source = if (now.prizePoolCents > 0L) PrizeSource.Payouts else PrizeSource.Typed,
             payouts = now.prizes,
+            chipsInPlay = now.chipsInPlay,
         )
     }
 }

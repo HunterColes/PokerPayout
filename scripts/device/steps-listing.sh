@@ -123,7 +123,8 @@ s_listing_shot_table_view() {
   # 02: the table view, full screen and landscape, with the table's numbers in its footer
   ui tap "desc=Table view"
   ui wait "desc=Exit table view" || return 1
-  require_landscape
+  # An Android 16 tablet keeps the table view as it is held, so only a phone's picture is landscape
+  [[ "${PP_LISTING_SCREEN:-phone}" == tablet ]] || require_landscape
   listing_pose
   ui assert-text "text~=7 of 9 left" "text~=Pool " "desc=Pause timer" "desc=Exit table view"
 }

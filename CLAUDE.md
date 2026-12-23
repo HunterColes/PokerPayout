@@ -3,13 +3,14 @@
 A free, offline Android app for home poker nights: tournament clock and blinds, payouts, a bank
 that tracks who paid what, a house rake, and tools for the night (odds, chip set, seat draw, side pots,
 splitting the prizes, history, music). Published on F-Droid and as
-GitHub releases. No ads, no accounts, no internet permission.
+GitHub releases, with a paid Google Play edition being prepared. No ads, no accounts, no internet permission.
 
 ## Layout
 
 | Module | What lives there |
 |---|---|
 | `app` | `MainActivity` wiring, release build config (R8, signing from `keystore.properties`) |
+| `app-play` | The paid Google Play edition (`ca.fatline.pokerpayout`): the same app from `app`'s sources, plus a licences screen, a privacy link and a footer that doesn't say "free". Its store listing, form answers and how to build it: `store/google-play/README.md`. No donation links in it, ever |
 | `core` | Design system (`core/design`: `PokerTheme`, `PokerColors`, `PokerType`, components), navigation, preferences, money and blind maths, the currency (`AppCurrency`), backups (`core/backup`), the cue sound packs and the music player (`core/audio`, docs/SOUNDS.md), the device-matrix test kit (`src/testFixtures`) |
 | `tournament-feature` | Tournament tab (setup with the house rake and late-entry cutoff, presets and starters, clock, blinds, table view with Knock out, big moments and the champion's screen), the live clock notification and its service, and the Payouts tab |
 | `bank-feature` | Bank tab: tonight's players (regulars), buy-ins, rebuys, add-ons, late entries and re-entries, knockouts and bounty types, and Settle up at the end of the night |

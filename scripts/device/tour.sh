@@ -365,6 +365,16 @@ s_welcome_dismiss() {
   if ui find "desc=Dismiss welcome" --timeout 2 >/dev/null 2>&1; then echo "[ui] FAIL the welcome came back"; return 1; fi
   require_tab_selected Tournament
 }
+# The same new install has no regulars: the sheet says where they will come from (#62).
+s_bank_regulars_empty() {
+  tab Bank
+  ui tap "text=Pick tonight's players"
+  ui assert-text "text=No regulars yet" "text=Names you type in the Bank and the players of saved nights show up here." \
+    || return 1
+  ui tap text=Done
+  ui wait-gone "text=No regulars yet"
+  tab Tournament
+}
 s_tournament_config() {
   # One keystroke at a time, with recomposition in between: v1.1.12 moved the cursor in front of
   # the '.' after every change and turned "12.50" into "120.5" (B10).
@@ -1206,7 +1216,7 @@ s_bank_settle_square() {
 s_pool_summary() {
   # The pool and where it came from; the rebuy is inside the prize pool, not on top of it
   ui tap text=Breakdown
-  ui assert-text "text=Pool breakdown" "Prize pool" "· of which rebuys" "Total pool" 1st 2nd Close
+  ui assert-text "text=Pool breakdown" "Prize pool" "· of which rebuys" "Total to collect" 1st 2nd Close
 }
 s_weights_editor() {
   ui tap text=Close
@@ -1347,6 +1357,22 @@ s_history_merge_undo() {
   ui wait-gone "text=Bea now counts as Alice"
   ui back                                      # History -> the Tools list
   ui assert-text "text=Saved nights and the season's points" text=History   # the History row: the list stays scrolled to it
+}
+
+# The player sheet of someone who has another name (S26b): both headings and Separate. Separated
+# again at the end, so the history is as it was. Ends on the Tools list.
+s_history_merged_sheet() {
+  ui tap text=History
+  ui tap "desc=1st, Alice, 5 points, 1 night · 1 win"
+  ui tap "has=Bea|No saved night yet"
+  ui tap "text=Keep Alice"
+  ui wait "text=Bea now counts as Alice"
+  ui tap "desc=1st, Alice, 5 points, 1 night · 1 win"
+  ui assert-text "text=THEIR OTHER NAMES" "text=SAME PERSON AS…" "text=Separate" || return 1
+  ui tap "text=Separate"
+  ui wait-gone "text=THEIR OTHER NAMES"
+  ui back                                      # History -> the Tools list (Separate closed the sheet)
+  ui assert-text text=History
 }
 
 # Currency (PP-114) ---------------------------------------------------------------------------------
@@ -2274,6 +2300,7 @@ s_app_alive() {
 step launch               "Fresh launch (data cleared): setup page, ready ticket" s_launch
 step starters             "Welcome > See starters: Turbo loads, Undo puts it back" s_starters
 step welcome-dismiss      "Dismiss the welcome; a fresh start doesn't bring it back" s_welcome_dismiss
+step bank-regulars-empty  "Tonight's players on a new install: no regulars yet"  s_bank_regulars_empty
 step tournament-config    "Type buy-in 12.50 key by key, bounty 5, players 10"  s_tournament_config
 step payouts-tab          "Payouts tab (S6): rows add up to the prize pool"     s_payouts_tab
 step payouts-preset       "Top-heavy: 1st gets what its preview said"           s_payouts_preset
@@ -2347,6 +2374,7 @@ step payouts-nav-back     "Back from a tab returns to Tournament (B16)"         
 step history-save         "Pay everyone: save the night once; it is in History" s_history_save
 step history-merge        "History (S26b): could Alice be Bea? Which to keep"   s_history_merge
 step history-merge-undo   "Keep Alice: merged at once; UNDO takes it back"      s_history_merge_undo
+step history-merged-sheet "Merged names: the player sheet's sections and Separate" s_history_merged_sheet
 step currency             "Tools > Currency (S25): pick the euro, row says so"  s_currency
 step currency-payouts     "Payouts in euros: 1.234,50 €, rows still add up"     s_currency_payouts
 step currency-back        "Back to the dollar: Payouts in dollars again"        s_currency_back

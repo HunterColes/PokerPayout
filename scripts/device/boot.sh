@@ -101,8 +101,9 @@ apply_settings() {
     warn "reset a leftover display density override"
   fi
   # The device matrix's tablet-ignore profile makes the display ignore the app's orientation
-  # requests, a display setting that outlives a reboot: put back one a killed run left.
-  if adb_ shell cmd window get-ignore-orientation-request 2>/dev/null | grep -q 'ignoreOrientationRequest true'; then
+  # requests, a display setting that outlives a reboot: put back one a killed run left. Only on our
+  # own AVDs: on an Android 16 tablet it is the system's default, not a leftover.
+  if our_avd "$PP_AVD" && adb_ shell cmd window get-ignore-orientation-request 2>/dev/null | grep -q 'ignoreOrientationRequest true'; then
     adb_ shell cmd window set-ignore-orientation-request false >>"$STATE_DIR/settings.log" 2>&1 || true
     warn "reset a leftover ignore-orientation-request"
   fi

@@ -10,6 +10,8 @@
 #                    run side by side; boot.sh stops the one that runs to boot the other
 #   PP_EMU_PORT      emulator console port, even number 5554-5682 (default: 5580,
 #                    so we never collide with a hand-launched emulator on 5554)
+#   PP_EDITION       "play": the Google Play edition (:app-play, its own application ID; debug only,
+#                    since its release build is unsigned) instead of the F-Droid and GitHub app
 #   PP_REPORT_ROOT   where tour reports go (default: <repo>/build/device-reports)
 
 set -euo pipefail
@@ -28,7 +30,12 @@ else PP_AVD="${PP_AVD:-$TEST_AVD}"; fi
 PP_EMU_PORT="${PP_EMU_PORT:-5580}"
 export ANDROID_SERIAL="emulator-$PP_EMU_PORT"   # every bare `adb` call targets our emulator
 
-APP_ID="com.huntercoles.pokerpayout"
+case "${PP_EDITION:-}" in
+  "") APP_MODULE=app; APP_ID="com.huntercoles.pokerpayout" ;;
+  play) APP_MODULE=app-play; APP_ID="ca.fatline.pokerpayout" ;;
+  *) echo "PP_EDITION is '$PP_EDITION'; it can only be 'play' (or unset)" >&2; exit 1 ;;
+esac
+export PP_APP_ID="$APP_ID"                      # ui.py and layout_check.py read it
 MAIN_ACTIVITY="com.huntercoles.pokerpayout.core.presentation.MainActivity"
 
 DEVICE_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

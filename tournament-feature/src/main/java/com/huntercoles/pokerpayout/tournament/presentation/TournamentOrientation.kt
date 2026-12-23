@@ -12,7 +12,8 @@ import com.huntercoles.pokerpayout.core.presentation.OrientationPolicy
  *   table view the phone was turned into holds the clock upright for that turn only (PP-094 #2):
  *   once the phone is held upright again ([com.huntercoles.pokerpayout.core.presentation.OnPhoneUpright])
  *   it may turn, and on its side again it shows the table view again. Other tabs stay portrait.
- * - **Tablets**: free, as every screen; ⤢ still forces landscape for the table view.
+ * - **Tablets**: free, as every screen; ⤢ forces landscape for the table view, except from Android 16, which
+ *   ignores the request: there the table view fills the screen as it is held.
  */
 object TournamentOrientation {
 

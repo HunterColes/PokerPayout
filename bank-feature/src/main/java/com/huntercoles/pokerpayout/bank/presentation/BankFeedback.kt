@@ -42,6 +42,9 @@ class BankFeedback @Inject constructor(
     fun buyIn(name: String, cents: Long): String =
         context.getString(R.string.bank_done_buy_in, name, FormatUtils.formatMoney(cents))
 
+    fun allBuyIns(count: Int): String =
+        context.resources.getQuantityString(R.plurals.bank_done_all_buy_ins, count, count)
+
     fun buyInCleared(name: String): String = context.getString(R.string.bank_done_buy_in_cleared, name)
 
     fun purchase(kind: Purchase, name: String, cents: Long): String = context.getString(

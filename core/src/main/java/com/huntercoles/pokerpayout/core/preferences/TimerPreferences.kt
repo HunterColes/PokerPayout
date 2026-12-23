@@ -14,6 +14,9 @@ import kotlinx.coroutines.flow.callbackFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** The knockouts recorded and the players entered when a champion paused the clock. */
+data class ChampionPause(val out: Int, val players: Int)
+
 /**
  * Tournament clock state and the clock-only settings (breaks, big-blind ante).
  *
@@ -243,6 +246,27 @@ class TimerPreferences @Inject constructor(
             .apply()
     }
 
+    // ------------------------------------------------------------------ the champion's pause
+
+    /** Whether the clock's last look at the table showed a champion. */
+    fun getHadChampion(): Boolean = prefs.getBoolean(HAD_CHAMPION_KEY, false)
+
+    fun setHadChampion(had: Boolean) {
+        prefs.edit().putBoolean(HAD_CHAMPION_KEY, had).apply()
+    }
+
+    /** The pause a champion put the clock in, while it can still be taken back; null otherwise. */
+    fun getChampionPause(): ChampionPause? = prefs.getString(CHAMPION_PAUSE_KEY, null)?.let { saved ->
+        val (out, players) = saved.split("/").map { it.toIntOrNull() }.takeIf { it.size == 2 } ?: return@let null
+        if (out != null && players != null) ChampionPause(out, players) else null
+    }
+
+    fun setChampionPause(pause: ChampionPause?) {
+        val edit = prefs.edit()
+        val saved = pause?.let { "${it.out}/${it.players}" }
+        edit.putString(CHAMPION_PAUSE_KEY, saved).apply() // null removes it
+    }
+
     // ------------------------------------------------------------------ reset
 
     /** Back to a fresh clock; keeps the duration, breaks and ante settings. */
@@ -350,6 +374,8 @@ class TimerPreferences @Inject constructor(
         private const val COLOR_UP_DONE_KEY = "color_up_done_after_levels"
         private const val BIG_MOMENTS_KEY = "big_moments_marked"
         private const val BIG_MOMENTS_OUT_KEY = "big_moments_out"
+        private const val HAD_CHAMPION_KEY = "had_champion"
+        private const val CHAMPION_PAUSE_KEY = "champion_pause"
 
         // PP-081's "asked for notifications" flag, retired by PP-137: removed once, never read
         private const val RETIRED_NOTIFICATIONS_ASKED_KEY = "notifications_permission_asked"

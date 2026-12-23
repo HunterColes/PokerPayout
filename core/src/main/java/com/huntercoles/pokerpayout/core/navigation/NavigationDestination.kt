@@ -65,6 +65,10 @@ sealed class NavigationDestination {
     @Serializable
     data object DealMaker : NavigationDestination()
 
+    /** The licences of the app and what it is built with; only the Google Play edition registers it. */
+    @Serializable
+    data object Licences : NavigationDestination()
+
     @Serializable
     data object Back : NavigationDestination()
 }

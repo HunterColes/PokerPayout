@@ -39,6 +39,9 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var visibilityListeners: @JvmSuppressWildcards Set<AppVisibilityListener>
 
+    @Inject
+    lateinit var startListeners: @JvmSuppressWildcards Set<ActivityStartListener>
+
     override fun onStart() {
         super.onStart()
         visibilityListeners.forEach { it.onAppVisible() }
@@ -52,6 +55,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        startListeners.forEach { it.onActivityCreated(this) }
         // Portrait on phones, free on tablets (PP-079, PP-088), from the first frame of a fresh start.
         // A recreated activity (a rotation) keeps whatever its screen asked for.
         if (savedInstanceState == null) {

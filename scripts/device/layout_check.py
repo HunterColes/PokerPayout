@@ -49,7 +49,7 @@ import xml.etree.ElementTree as ET
 BOUNDS_RE = re.compile(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]")
 STEP_RE = re.compile(r"^(\d+)-(.+)\.xml$")
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_ID = "com.huntercoles.pokerpayout"
+APP_ID = os.environ.get("PP_APP_ID") or "com.huntercoles.pokerpayout"
 MIN_TARGET_DP = 48
 CUT_INK_RATIO = 0.7          # drawn under 70 % as long as on the best profile -> cut-text
 

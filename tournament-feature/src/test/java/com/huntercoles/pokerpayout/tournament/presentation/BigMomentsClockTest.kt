@@ -17,6 +17,8 @@ import com.huntercoles.pokerpayout.core.preferences.AudioPreferences
 import com.huntercoles.pokerpayout.core.preferences.BankPreferences
 import com.huntercoles.pokerpayout.core.preferences.TimerPreferences
 import com.huntercoles.pokerpayout.core.preferences.TournamentPreferences
+import com.huntercoles.pokerpayout.tournament.domain.clock.ClockCue
+import com.huntercoles.pokerpayout.tournament.domain.clock.ClockCueKind
 import com.huntercoles.pokerpayout.tournament.domain.clock.ClockCues
 import com.huntercoles.pokerpayout.tournament.domain.clock.CueVibrator
 import com.huntercoles.pokerpayout.tournament.domain.clock.SilentCue
@@ -64,14 +66,22 @@ class BigMomentsClockTest {
     private var store = ViewModelStore()
     private var seats = TableSeats { NINE }
 
-    /** A pack with a sound for both kinds of moment (fake sound ids: the player is a mock). */
+    /** A pack with a sound for both kinds of moment and a level change (fake sound ids: the player is a mock). */
     private val fanfare = SoundPack(
         id = "fanfare",
         name = R.string.sound_pack_classic,
         description = R.string.sound_pack_classic_description,
-        sounds = mapOf(CueEvent.BIG_MOMENT to MOMENT_SOUND, CueEvent.CHAMPION to CHAMPION_SOUND),
+        sounds = mapOf(
+            CueEvent.LEVEL_UP to LEVEL_SOUND,
+            CueEvent.BIG_MOMENT to MOMENT_SOUND,
+            CueEvent.CHAMPION to CHAMPION_SOUND,
+        ),
     )
     private val buzzes = mutableListOf<SilentCue>()
+
+    /** The latest ViewModel's cues, and the sounds they are holding back. */
+    private lateinit var cues: ClockCues
+    private val held = mutableListOf<() -> Unit>()
 
     @Before
     fun setUp() {
@@ -105,8 +115,9 @@ class BigMomentsClockTest {
         val factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                val cues = ClockCues(soundManager, audioPreferences, CueVibrator { buzzes += it }, clock)
+                cues = ClockCues(soundManager, audioPreferences, CueVibrator { buzzes += it }, clock)
                 cues.packs = listOf(SoundPacks.Classic, fanfare)
+                cues.later = { _, action -> held += action }
                 return TimerViewModel(
                     timerPreferences,
                     tournamentPreferences,
@@ -297,6 +308,101 @@ class BigMomentsClockTest {
     }
 
     @Test
+    fun aBankResetAfterTheChampionLeavesTheClockPaused() {
+        val viewModel = newViewModel()
+        viewModel.send(TimerIntent.ToggleTimer)
+        toTheBubble()
+        listOf(THEO, PRIYA, MARCUS).forEach { knockOut(it, by = DANA) }
+        assertFalse(viewModel.state.isRunning)
+
+        bankPreferences.resetAllBankData()
+        testDispatcher.scheduler.runCurrent()
+        assertNull(viewModel.state.table.championName)
+        assertFalse("a new night doesn't start itself", viewModel.state.isRunning)
+    }
+
+    @Test
+    fun theChampionPausesTheRunningClockAndAnUndoRunsItAgain() {
+        val viewModel = newViewModel()
+        viewModel.send(TimerIntent.ToggleTimer)
+        toTheBubble()
+        listOf(THEO, PRIYA).forEach { knockOut(it, by = DANA) }
+        assertTrue(viewModel.state.isRunning)
+
+        knockOut(MARCUS, by = DANA)
+        assertFalse("the night is over: no later level is called out", viewModel.state.isRunning)
+        assertFalse("and the money is no longer locked", tournamentPreferences.getTournamentLocked())
+
+        backIn(MARCUS)
+        assertTrue("that knockout was a slip", viewModel.state.isRunning)
+    }
+
+    @Test
+    fun playAfterTheChampionStandsAndAPausedClockStaysPaused() {
+        val viewModel = startedClock()
+        toTheBubble()
+        listOf(THEO, PRIYA, MARCUS).forEach { knockOut(it, by = DANA) }
+        backIn(MARCUS)
+        assertFalse("it was paused before the knockout", viewModel.state.isRunning)
+
+        knockOut(MARCUS, by = DANA)
+        viewModel.send(TimerIntent.ToggleTimer)
+        bankPreferences.savePlayerPayedOutStatus(DANA, true)
+        testDispatcher.scheduler.runCurrent()
+        assertTrue("the host's own Play stands", viewModel.state.isRunning)
+    }
+
+    /** Champion of nine recorded with the clock running. */
+    private fun toTheChampion(): TimerViewModel = newViewModel().apply {
+        send(TimerIntent.ToggleTimer)
+        toTheBubble()
+        listOf(THEO, PRIYA, MARCUS).forEach { knockOut(it, by = DANA) }
+        assertFalse(state.isRunning)
+    }
+
+    @Test
+    fun aPlayerAddedAfterTheChampionLeavesTheClockPaused() {
+        val viewModel = toTheChampion()
+        tournamentPreferences.setPlayerCount(10)
+        testDispatcher.scheduler.runCurrent()
+        assertNull(viewModel.state.table.championName)
+        assertFalse(viewModel.state.isRunning)
+    }
+
+    @Test
+    fun theHostsPlayAfterAChampionSurvivesAProcessDeath() {
+        toTheChampion().send(TimerIntent.ToggleTimer)
+        val viewModel = restart()
+        testDispatcher.scheduler.runCurrent()
+        assertTrue(viewModel.state.isRunning)
+    }
+
+    @Test
+    fun anUndoAfterAProcessDeathRunsTheClockAgain() {
+        toTheChampion()
+        val viewModel = restart()
+        testDispatcher.scheduler.runCurrent()
+        assertFalse(viewModel.state.isRunning)
+        backIn(MARCUS)
+        assertTrue(viewModel.state.isRunning)
+    }
+
+    /** The app comes back on the Bank tab: the clock made at its start takes the champion in. */
+    @Test
+    fun aChampionRecordedWithNoClockScreenPausesTheClockAsSoonAsItExists() {
+        newViewModel().send(TimerIntent.ToggleTimer)
+        toTheBubble()
+        store.clear()
+        store = ViewModelStore()
+        newPreferences()
+        listOf(THEO, PRIYA, MARCUS).forEach { knockOut(it, by = DANA) }
+
+        val viewModel = newViewModel()
+        testDispatcher.scheduler.runCurrent()
+        assertFalse(viewModel.state.isRunning)
+    }
+
+    @Test
     fun afterProcessDeathNothingIsMarkedTwice() {
         var viewModel = startedClock()
         toTheBubble()
@@ -417,6 +523,94 @@ class BigMomentsClockTest {
         assertEquals(BigMoment.FINAL_TABLE, viewModel.state.moment!!.moment)
     }
 
+    // ------------------------------------------------- a moment's sound held behind a level change
+
+    private fun callOutAChange(atMillis: Long) = cues.play(listOf(ClockCue(ClockCueKind.SOUND, atMillis)))
+
+    /** The bubble reached while a level change is still being called out: its sound is held. */
+    private fun heldBubble(): TimerViewModel = newViewModel().apply {
+        send(TimerIntent.ToggleTimer)
+        callOutAChange(1_196_000)
+        toTheBubble()
+        verify(exactly = 0) { soundManager.playSound(MOMENT_SOUND) }
+    }
+
+    /** The change's sound ends, and what was held for it comes due. */
+    private fun endTheChangeSound() {
+        testDispatcher.scheduler.advanceTimeBy(9_000)
+        testDispatcher.scheduler.runCurrent()
+        held.toList().forEach { it() }
+    }
+
+    private fun assertHeldSoundDropped() {
+        endTheChangeSound()
+        verify(exactly = 0) { soundManager.playSound(MOMENT_SOUND) }
+    }
+
+    @Test
+    fun aHeldMomentThatStillHoldsPlaysAfterTheChangeSound() {
+        heldBubble()
+        endTheChangeSound()
+        verify(exactly = 1) { soundManager.playSound(MOMENT_SOUND) }
+    }
+
+    @Test
+    fun anUndoThatKeepsTheMomentKeepsItsSound() {
+        tournamentPreferences.setPlayerCount(12)
+        val viewModel = newViewModel()
+        viewModel.send(TimerIntent.ToggleTimer)
+        callOutAChange(1_196_000)
+        listOf(12, 11, 10, BEN).forEach { knockOut(it) }
+        backIn(BEN) // nine left: still the final table
+        endTheChangeSound()
+        verify(exactly = 1) { soundManager.playSound(MOMENT_SOUND) }
+    }
+
+    @Test
+    fun anUndoDropsTheHeldSoundOfTheMomentItTakesBack() {
+        heldBubble()
+        backIn(JO)
+        assertHeldSoundDropped()
+    }
+
+    @Test
+    fun pauseDropsTheHeldSound() {
+        heldBubble().send(TimerIntent.ToggleTimer)
+        assertHeldSoundDropped()
+    }
+
+    @Test
+    fun resetDropsTheHeldSound() {
+        heldBubble().send(TimerIntent.ResetTimer)
+        assertHeldSoundDropped()
+    }
+
+    @Test
+    fun aSetupChangeThatResetsTheClockDropsTheHeldSound() {
+        heldBubble().send(TimerIntent.UpdateRoundLength(15))
+        assertHeldSoundDropped()
+    }
+
+    @Test
+    fun aJumpToAnotherLevelDropsTheHeldSound() {
+        heldBubble().send(TimerIntent.NextBlindLevel)
+        assertHeldSoundDropped()
+    }
+
+    @Test
+    fun theNextChangeCueDropsTheHeldSound() {
+        heldBubble()
+        callOutAChange(2_396_000)
+        assertHeldSoundDropped()
+    }
+
+    @Test
+    fun theClearedClockDropsTheHeldSound() {
+        heldBubble()
+        store.clear()
+        assertHeldSoundDropped()
+    }
+
     private companion object {
         val NAMES = listOf("Dana", "Marcus", "Priya", "Theo", "Jo", "Sam", "Alex", "Rita", "Ben")
         const val DANA = 1
@@ -431,5 +625,6 @@ class BigMomentsClockTest {
         const val NINE = 9
         const val MOMENT_SOUND = 201
         const val CHAMPION_SOUND = 202
+        const val LEVEL_SOUND = 203
     }
 }

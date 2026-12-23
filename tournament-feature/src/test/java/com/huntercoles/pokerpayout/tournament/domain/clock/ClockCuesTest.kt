@@ -284,6 +284,51 @@ class ClockCuesTest {
         verify(exactly = 1) { sound.playSound(R.raw.blind_level_up) }
     }
 
+    /** A bubble or heads-up sound waits for the change being called out, and then plays. */
+    @Test
+    fun aBigMomentWaitsForTheChangeSoundToEnd() {
+        audio.setSoundPack("bells")
+        val cues = cuesWithBells()
+        val held = mutableListOf<Pair<Long, () -> Unit>>()
+        cues.later = { millis, action -> held += millis to action }
+
+        cues.play(listOf(cueSound))
+        time.now += 1_000
+        cues.playMoment(CueEvent.BIG_MOMENT)
+        verify(exactly = 0) { sound.playSound(MOMENT_SOUND) }
+        assertEquals(listOf(8_000L), held.map { it.first })
+        time.now += 8_000
+        held.single().second()
+        verify(exactly = 1) { sound.playSound(MOMENT_SOUND) }
+    }
+
+    @Test
+    fun theChampionCutsInAndAHeldMomentIsDropped() {
+        audio.setSoundPack("bells")
+        val cues = cuesWithBells()
+        val held = mutableListOf<() -> Unit>()
+        cues.later = { _, action -> held += action }
+
+        cues.play(listOf(cueSound))
+        cues.playMoment(CueEvent.BIG_MOMENT)
+        cues.playMoment(CueEvent.CHAMPION)
+        time.now += 9_000
+        held.forEach { it() }
+        verify(exactly = 1) { sound.playSound(CHAMPION_SOUND) }
+        verify(exactly = 0) { sound.playSound(MOMENT_SOUND) }
+    }
+
+    @Test
+    fun aChangeWithNoSoundHoldsNoMoment() {
+        audio.setSoundPack("quiet")
+        val cues = cues().apply {
+            packs = listOf(SoundPacks.Classic, bells.copy(id = "quiet", sounds = mapOf(CueEvent.BIG_MOMENT to MOMENT_SOUND)))
+        }
+        cues.play(listOf(cueSound))
+        cues.playMoment(CueEvent.BIG_MOMENT)
+        verify(exactly = 1) { sound.playSound(MOMENT_SOUND) }
+    }
+
     @Test
     fun aPackThatIsGoneFallsBackToTheClassic() {
         audio.setSoundPack("a pack from a later version")

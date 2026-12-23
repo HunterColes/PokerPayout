@@ -18,7 +18,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Poker tournament blind clock: shows the current level and its live countdown while the app is in the background, and keeps the level-change cues on time. Runs only while the clock runs and the app is out of sight." />
+                android:value="Poker tournament blind clock: shows the current level and its live countdown while the app is in the background, and keeps the level-change cues on time. The host's own music, if it is on, keeps playing meanwhile. Runs only while the clock runs and the app is out of sight." />
         </service>
 
         <receiver

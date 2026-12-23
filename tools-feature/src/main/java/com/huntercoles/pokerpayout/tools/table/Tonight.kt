@@ -2,6 +2,7 @@ package com.huntercoles.pokerpayout.tools.table
 
 import com.huntercoles.pokerpayout.core.domain.usecase.SettleTournamentUseCase
 import com.huntercoles.pokerpayout.core.preferences.BankPreferences
+import com.huntercoles.pokerpayout.core.preferences.TimerPreferences
 import com.huntercoles.pokerpayout.core.preferences.TournamentPreferences
 import javax.inject.Inject
 
@@ -11,8 +12,10 @@ import javax.inject.Inject
  * @property playersLeft the names of the players not knocked out yet, in the Bank's order; empty
  *   once there is a champion.
  * @property prizes the Payouts tab's table, 1st first, one per player (0 past the paid places).
+ * @property chipsInPlay every stack sold (entries, rebuys and add-ons) at the starting stack, as
+ *   the clock's average counts them; 0 when unknown.
  */
-data class Tonight(val playersLeft: List<String>, val prizes: List<Long>) {
+data class Tonight(val playersLeft: List<String>, val prizes: List<Long>, val chipsInPlay: Long = 0L) {
     val prizePoolCents: Long get() = prizes.sum()
 
     companion object {
@@ -35,6 +38,7 @@ class BankTonight @Inject constructor(
     private val tournament: TournamentPreferences,
     private val bank: BankPreferences,
     private val settle: SettleTournamentUseCase,
+    private val timer: TimerPreferences,
 ) : TonightSource {
     override fun tonight(): Tonight {
         val config = tournament.getCurrentTournamentConfig()
@@ -47,9 +51,12 @@ class BankTonight @Inject constructor(
             rounding = config.payoutRounding,
         )
         val decided = settlement.standings.placeByPlayer.keys
+        // The stack the clock started with, as the Bank sells a late entry
+        val stack = if (timer.getHasTimerStarted()) timer.getStartingChipsAtStart() else tournament.getStartingChips()
         return Tonight(
             playersLeft = ids.filter { it !in decided }.map { id -> bank.getPlayerName(id).trim().ifEmpty { "Player $id" } },
             prizes = ids.map { place -> settlement.payoutTable.amountFor(place) },
+            chipsInPlay = (config.numPlayers.toLong() + bank.getTotalRebuyCount() + bank.getTotalAddonCount()) * stack,
         )
     }
 }

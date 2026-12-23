@@ -22,16 +22,18 @@ import com.huntercoles.pokerpayout.tools.presentation.composable.OddsCalculatorS
 import com.huntercoles.pokerpayout.tools.presentation.composable.SeatDrawRoute
 import com.huntercoles.pokerpayout.tools.presentation.composable.SidePotsRoute
 import com.huntercoles.pokerpayout.tools.presentation.composable.ToolsHomeScreen
+import java.util.Optional
 import javax.inject.Inject
 
 class ToolsNavigationFactory @Inject constructor(
-    private val navigationManager: NavigationManager
+    private val navigationManager: NavigationManager,
+    private val aboutSection: Optional<AboutSection>,
 ) : NavigationFactory {
 
     override fun create(builder: NavGraphBuilder) {
         // The Tools tab (S7): the tools, then Sound
         builder.composable<NavigationDestination.Tools> {
-            ToolsHomeScreen(navigationManager = navigationManager)
+            ToolsHomeScreen(navigationManager = navigationManager, about = aboutSection.orElse(null))
         }
 
         // Odds. Keep the whole screen (keypad and run-it-out included) clear of the status bar now

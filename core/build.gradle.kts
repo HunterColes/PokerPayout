@@ -13,12 +13,12 @@ plugins {
 }
 
 android {
-    compileSdk = 34
+    compileSdk = 36
     namespace = "com.huntercoles.pokerpayout.core"
 
     with (defaultConfig) {
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 36
     }
 
     buildFeatures {

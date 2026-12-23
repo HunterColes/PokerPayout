@@ -86,6 +86,8 @@ data class BankUiState(
     /** Players who have won something: a paid place, a bounty or both. */
     val payoutEligiblePlayerIds: Set<Int> = emptySet(),
     val championId: Int? = null,
+    /** History holds tonight's results. */
+    val nightSaved: Boolean = false,
     val rows: List<BankRowModel> = emptyList(),
     val clock: ClockStatus = ClockStatus.NOT_STARTED,
     /** The rebuy cutoff, from "rebuys until level N" and the clock (PP-030). */

@@ -25,8 +25,7 @@ class NightRecorder @Inject constructor(
     val nights: StateFlow<List<SavedNight>> get() = store.nights
 
     /** True when History already holds a night with exactly these results. */
-    fun isSaved(players: List<NightPlayer>, prizePoolCents: Long): Boolean =
-        store.nights.value.any { it.prizePoolCents == prizePoolCents && it.players == players }
+    fun isSaved(players: List<NightPlayer>, prizePoolCents: Long): Boolean = store.holds(players, prizePoolCents)
 
     /** Saves tonight: the pool the places shared ([prizePoolCents]) and the house rake kept off it (PP-145). */
     fun save(players: List<NightPlayer>, prizePoolCents: Long, rakeCents: Long = 0L): SavedNight = store.add(

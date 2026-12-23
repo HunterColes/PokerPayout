@@ -6,6 +6,7 @@
 #                                         # RELEASE_* signing properties are provided)
 #   scripts/device/install.sh --no-build  # install the last built APK as-is
 #   scripts/device/install.sh --clear     # also wipe app data after installing
+#   PP_EDITION=play scripts/device/install.sh   # the Google Play edition (:app-play), debug only
 #
 # Gradle output: build/device/gradle-<variant>.log. stdout: one line per phase.
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -17,24 +18,25 @@ for arg in "$@"; do
     --debug) VARIANT=debug ;;
     --no-build) BUILD=0 ;;
     --clear) CLEAR=1 ;;
-    -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
     *) die "unknown option: $arg" ;;
   esac
 done
 Variant="${VARIANT^}"
+[[ $APP_MODULE == app || $VARIANT == debug ]] || die "the Google Play edition's release build is unsigned, so it can't be installed; use debug"
 
 if (( BUILD )); then
   start=$(date +%s)
   glog="$STATE_DIR/gradle-$VARIANT.log"
-  if ! gradle_ ":app:assemble$Variant" >"$glog" 2>&1; then
+  if ! gradle_ ":$APP_MODULE:assemble$Variant" >"$glog" 2>&1; then
     grep -E "^e: |error:|What went wrong|FAILURE" -A3 "$glog" | head -40 >&2 || true
-    die "gradle :app:assemble$Variant failed (full log: $glog)"
+    die "gradle :$APP_MODULE:assemble$Variant failed (full log: $glog)"
   fi
-  log "built :app:assemble$Variant in $(since "$start")s"
+  log "built :$APP_MODULE:assemble$Variant in $(since "$start")s"
 fi
 
-apk="$(ls -t "$REPO_ROOT"/app/build/outputs/apk/"$VARIANT"/*.apk 2>/dev/null | head -1 || true)"
-[[ -n "$apk" ]] || die "no APK in app/build/outputs/apk/$VARIANT (build first)"
+apk="$(ls -t "$REPO_ROOT/$APP_MODULE"/build/outputs/apk/"$VARIANT"/*.apk 2>/dev/null | head -1 || true)"
+[[ -n "$apk" ]] || die "no APK in $APP_MODULE/build/outputs/apk/$VARIANT (build first)"
 
 require_device
 start=$(date +%s)

@@ -1,0 +1,39 @@
+A poker tournament timer and blind clock for home games, with payouts that add up to the cent and a record of who paid what.
+
+Enter the players, buy-in, rebuys, add-ons and bounties once. The clock raises the blinds on schedule, the payout calculator follows the prize pool, and Settle up says who owes whom at the end. Made for a Texas Hold'em home game, and fine for any tournament poker.
+
+Poker Payout is a tool for a game you play in person, with your own cards and chips. You can't play poker or place a bet in it, and it never handles money: it counts what you type in.
+
+One purchase. No ads, no subscription, no account, nothing else to buy. It works offline and has no internet permission.
+
+TOURNAMENT CLOCK
+• Set up the night once: players, buy-in, bounty, rebuys and late entry (each with a cutoff), add-ons, food and an optional house rake. Save it as a preset, or start from a ready-made night
+• Blinds from four numbers: game length, level length, starting stack and smallest chip. Every level is a multiple of your smallest chip, and a setup that can't work says why and offers the nearest fix
+• A blind timer with big digits, the next level, ±1 minute nudges, breaks with a note and a big-blind ante. It keeps time through sleep, restarts and reboots
+• The running clock in the notifications and on the lock screen, with a cue sound, a vibration or a flash for each new level
+• Color-ups on breaks, and overtime levels if the game runs long
+• Turn the phone sideways for a full-screen table view, with knockouts right from the clock
+• The big moments on the clock: the bubble, in the money, the final table, heads-up and the champion
+
+THE BANK AND PAYOUTS
+• Track buy-ins, rebuys, add-ons, knockouts, bounties and who has been paid, with Undo
+• Pick tonight's players from the people you've played with
+• Late arrivals and re-entries, each with its own buy-in and stack
+• Bounties three ways: standard, progressive (half now, half onto the winner's own bounty) or mystery envelopes
+• Top-heavy, standard and flat payouts, or your own weights. The places always add up to the prize pool
+• Settle up at the end: the fewest payments so everyone is square, with a tick for each
+• Share the payouts or the settle-up as text
+
+TOOLS
+• Chip set: a chip calculator for starting stacks from the chips you own, and a color-up plan
+• Seat draw: random seats and the high card for the button
+• Texas Hold'em odds for two to ten hands, and run it out card by card
+• Side pots when someone is all in
+• Hand ranks
+• Split the prizes: a deal by ICM or chip chop
+• History: saved nights, season points and a CSV export
+• Cue sounds, and music from your phone that plays with the clock
+• Your currency: $, €, £, ₹, ¥, kr and more, or none
+• Backup: everything in one file you keep
+
+Everything you enter stays on your phone.

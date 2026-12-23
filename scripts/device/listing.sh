@@ -9,6 +9,8 @@
 #   scripts/device/listing.sh --copy-from DIR  # no emulator: copy the pictures from a listing run's
 #                                              # report (a CI artifact, say) into the listing
 #   scripts/device/listing.sh --list           # the pictures and the steps that pose them, then exit
+#   PP_EDITION=play scripts/device/listing.sh  # the Google Play edition's: store/google-play/images/phone
+#                                              # (PP_LISTING_SCREEN=tablet, on a tablet AVD: .../tablet)
 #
 # Locally, hold the emulator lock like every tour: flock /tmp/pokerpayout-emulator.lock scripts/device/listing.sh --stop
 # On GitHub: gh workflow run listing.yml --ref <branch> (commits the pictures to the branch).
@@ -27,6 +29,8 @@ set -euo pipefail
 DEVICE_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$DEVICE_SCRIPTS/../.." && pwd)"
 DEST="$REPO_ROOT/metadata/en-US/images/phoneScreenshots"
+# The Google Play listing has its own pictures; tour.sh and install.sh read PP_EDITION too
+if [[ "${PP_EDITION:-}" == play ]]; then DEST="$REPO_ROOT/store/google-play/images/${PP_LISTING_SCREEN:-phone}"; fi
 
 # The game, in order: the tour's steps (tour.sh --list) and the listing's (steps-listing.sh)
 STEPS=(
@@ -53,6 +57,8 @@ SHOTS=(
   "listing-shot-seat-draw   08_seat_draw.png"
 )
 LANDSCAPE=" listing-shot-table-view "
+# An Android 16 tablet doesn't turn for the table view
+if [[ "${PP_LISTING_SCREEN:-phone}" == tablet ]]; then LANDSCAPE=""; fi
 
 say() { printf '[listing] %s\n' "$*"; }
 die() { printf '[listing] ERROR: %s\n' "$*" >&2; exit 1; }
@@ -65,7 +71,7 @@ while (( $# )); do
     --list)
       printf '%s\n' "${SHOTS[@]}" | awk '{ printf "%-24s %s\n", $2, $1 }'
       echo; echo "steps: ${STEPS[*]}"; exit 0 ;;
-    -h|--help) sed -n '2,24p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,26p' "$0"; exit 0 ;;
     *) die "unknown option: $1" ;;
   esac
   shift

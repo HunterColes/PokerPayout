@@ -26,6 +26,10 @@
     <string name="bank_done_buy_in_cleared">%1$s\'s buy-in cleared</string>
     <string name="bank_done_rebuy">Rebuy for %1$s · %2$s</string>
     <string name="bank_done_add_on">Add-on for %1$s · %2$s</string>
+    <plurals name="bank_done_all_buy_ins">
+        <item quantity="one">%1$d buy-in marked paid</item>
+        <item quantity="other">%1$d buy-ins marked paid</item>
+    </plurals>
     <plurals name="bank_done_rebuys_set">
         <item quantity="one">%1$s: %2$d rebuy</item>
         <item quantity="other">%1$s: %2$d rebuys</item>
@@ -246,7 +250,9 @@
         <item quantity="other">· still in %d envelopes</item>
     </plurals>
     <string name="bank_pool_food">Food</string>
-    <string name="bank_pool_total">Total pool</string>
+    <string name="bank_pool_total">Total to collect</string>
+    <string name="bank_all_bought_in">Everyone has bought in</string>
+    <string name="bank_note_save_night">Everyone is paid. Save the night to History from the Payouts tab.</string>
     <string name="bank_payouts">Payouts</string>
     <string name="bank_payout_row">%1$s · %2$s</string>
     <string name="bank_still_playing">still playing</string>

@@ -24,6 +24,9 @@ internal class ClockMoments(
     /** Moments shown so far in this process; each banner's id. */
     private var shown = 0
 
+    /** The moment last given its cue, whose sound may still be held. */
+    private var voiced: BigMoment? = null
+
     /**
      * [state] once the clock has looked at [field]: [stillIn] are the players still in, and
      * [lowestPrizeCents] the last paid place's prize (what everyone in the money wins at least).
@@ -31,7 +34,15 @@ internal class ClockMoments(
     fun after(state: TimerUiState, field: Field, stillIn: List<Int>, lowestPrizeCents: Long): TimerUiState {
         val look = tracker.look(field)
         val headline = look.headline?.takeIf { state.hasTimerStarted }
-        headline?.let { cues.playMoment(it.cue) }
+        headline?.let {
+            voiced = it
+            cues.playMoment(it.cue)
+        }
+        // An Undo took it back: its sound, if still held, goes too
+        if (voiced?.let { it !in look.marked } == true) {
+            voiced = null
+            cues.cancelHeldMoment()
+        }
         val banner = headline?.takeIf { it != BigMoment.CHAMPION }?.let { moment ->
             MomentBanner(
                 moment = moment,

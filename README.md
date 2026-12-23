@@ -225,7 +225,7 @@ and say which one, so we know where to start.
 
 ### Build it
 
-You need JDK 21 and the Android SDK (API 34). The modules target Java 17 bytecode but build with a
+You need JDK 21 and the Android SDK (API 36). The modules target Java 17 bytecode but build with a
 JDK 21 toolchain, the same JDK F-Droid builds with.
 
 ```bash

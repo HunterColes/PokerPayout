@@ -63,7 +63,7 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 
-APP_ID = "com.huntercoles.pokerpayout"
+APP_ID = os.environ.get("PP_APP_ID") or "com.huntercoles.pokerpayout"
 SDK = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT") or os.path.expanduser("~/Android/Sdk")
 ADB = os.path.join(SDK, "platform-tools", "adb")
 SERIAL = os.environ.get("ANDROID_SERIAL") or "emulator-%s" % os.environ.get("PP_EMU_PORT", "5580")

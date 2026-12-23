@@ -69,6 +69,16 @@ class BankUndoTest {
     }
 
     @Test
+    fun everyoneBoughtInMarksOnlyTheOpenOnesAndUndoesAsOne() = with(kit) {
+        newViewModel().send(BankIntent.BuyInToggled(1))
+        val viewModel = newViewModel()
+        assertUndoes(viewModel, "everyone bought in") { viewModel.send(BankIntent.AllBoughtIn) }
+        val again = newViewModel()
+        again.send(BankIntent.AllBoughtIn)
+        assertTrue(again.uiState.value.players.all { it.buyIn })
+    }
+
+    @Test
     fun undoTakesBackARebuyAndAnAddOn() = with(kit) {
         val viewModel = newViewModel()
         assertUndoes(viewModel, "rebuy") { viewModel.send(BankIntent.AddPurchase(2, Purchase.REBUY)) }

@@ -29,15 +29,15 @@ fun keystoreValue(key: String, legacyProperty: String): String? =
         ?: project.findProperty(legacyProperty) as String?
 
 android {
-    compileSdk = 34
+    compileSdk = 36
     namespace = "com.huntercoles.pokerpayout"
 
     defaultConfig {
         applicationId = "com.huntercoles.pokerpayout"
         minSdk = 26
-        targetSdk = 34
-        versionCode = 69
-        versionName = "1.4.28"
+        targetSdk = 36
+        versionCode = 70
+        versionName = "1.4.29"
 
         // The app is in English only, so the libraries' own strings (Compose and Material's
         // accessibility words, in about 80 languages) stay out of the APK: resources.arsc went

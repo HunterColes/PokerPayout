@@ -105,7 +105,8 @@ class BankTestKit(private val dispatcher: TestDispatcher) {
                 BankFeedback(context, snackbars),
                 DrawEnvelopeUseCase(draws),
                 SettleUpUseCase(),
-                Regulars(nights, regularsStore, time)
+                Regulars(nights, regularsStore, time),
+                nights
             ) as T
         }
         val viewModel = ViewModelProvider(store, factory)[BankViewModel::class.java]

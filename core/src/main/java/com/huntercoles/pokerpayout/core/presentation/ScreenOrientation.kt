@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -47,6 +48,13 @@ object OrientationPolicy {
         } else {
             ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
+
+    /**
+     * Whether Android turns the screen when the app asks. From Android 16 a tablet ignores the request
+     * (for apps that target API 36), so a button that only turns the screen has nothing to do there.
+     */
+    fun canTurn(smallestScreenWidthDp: Int, sdk: Int = Build.VERSION.SDK_INT): Boolean =
+        sdk < Build.VERSION_CODES.BAKLAVA || !isTablet(smallestScreenWidthDp)
 }
 
 /** The orientation a screen on show has asked for, if any. The newest request wins. */

@@ -8,6 +8,7 @@ import com.huntercoles.pokerpayout.core.domain.model.HouseRake
 import com.huntercoles.pokerpayout.core.domain.usecase.CalculatePayoutsUseCase
 import com.huntercoles.pokerpayout.core.domain.usecase.SettleTournamentUseCase
 import com.huntercoles.pokerpayout.core.preferences.BankPreferences
+import com.huntercoles.pokerpayout.core.preferences.TimerPreferences
 import com.huntercoles.pokerpayout.core.preferences.TournamentPreferences
 import com.huntercoles.pokerpayout.tools.table.BankTonight
 import com.huntercoles.pokerpayout.tools.table.DealProblem
@@ -80,6 +81,19 @@ class DealViewModelTest {
         assertFalse(state.fromBank)
         assertEquals(PrizeSource.Typed, state.source)
         assertFalse(state.hasPayouts)
+    }
+
+    @Test
+    fun `the chips typed are counted against the chips sold, for the Bank's players only`() {
+        tonight = tonight.copy(chipsInPlay = 50_000)
+        val vm = viewModel()
+        assertFalse(vm.state.showChipCount, "nothing typed yet")
+        vm.acceptIntent(DealIntent.SetChips(0, 25_000))
+        vm.acceptIntent(DealIntent.SetChips(1, 15_000))
+        assertTrue(vm.state.showChipCount)
+        assertEquals(40_000L, vm.state.chipsTyped)
+        vm.acceptIntent(DealIntent.SetName(2, "Jo"))
+        assertFalse(vm.state.showChipCount, "players typed by hand: tonight's chips say nothing about them")
     }
 
     @Test
@@ -218,14 +232,21 @@ class DealViewModelTest {
         tournament.setBuyInCents(2_000)
         tournament.setFoodCents(0)
         tournament.setPayoutWeights(listOf(50, 30, 20))
+        tournament.setStartingChips(5_000)
         val names = listOf("Dana", "Marcus", "Sam", "Theo", "Jo", "Rita")
         names.forEachIndexed { index, name -> bank.savePlayerName(index + 1, name) }
         bank.saveEliminationOrder(listOf(6, 2, 5))
         val settle = SettleTournamentUseCase(CalculatePayoutsUseCase())
-        val source = BankTonight(tournament, bank, settle)
+        val source = BankTonight(tournament, bank, settle, TimerPreferences(context))
 
         // Six at $20: $120, paid 50 / 30 / 20. Rita, Marcus and Jo are out.
-        val expected = Tonight(playersLeft = listOf("Dana", "Sam", "Theo"), prizes = listOf(6_000, 3_600, 2_400, 0, 0, 0))
+        val prizes = listOf<Long>(6_000, 3_600, 2_400, 0, 0, 0)
+        val expected = Tonight(listOf("Dana", "Sam", "Theo"), prizes, chipsInPlay = 30_000)
+        assertEquals(expected, source.tonight())
+        // Once the clock has started, the stack is the one it started with
+        TimerPreferences(context).setStartingChipsAtStart(5_000)
+        TimerPreferences(context).setHasTimerStarted(true)
+        tournament.setStartingChips(10_000)
         assertEquals(expected, source.tonight())
         bank.saveEliminationOrder(listOf(6, 2, 5, 4, 3))
         assertEquals(emptyList<String>(), source.tonight().playersLeft, "Dana won: nobody is left to deal")
@@ -257,7 +278,7 @@ class DealViewModelTest {
         bank.savePlayerEntryPrice(8, EntryPrice(buyInCents = 4_000, foodCents = 0, bountyCents = 0))
         bank.savePlayerReEntryOf(8, 2)
         bank.saveEliminationOrder(listOf(2, 6, 5, 4))
-        val source = BankTonight(tournament, bank, SettleTournamentUseCase(CalculatePayoutsUseCase()))
+        val source = BankTonight(tournament, bank, SettleTournamentUseCase(CalculatePayoutsUseCase()), TimerPreferences(context))
 
         // Six at $20 and two at $40: $200 in, $10 to the house, $190 paid 50 / 30 / 20
         val tonight = source.tonight()

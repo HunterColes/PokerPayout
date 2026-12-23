@@ -96,15 +96,23 @@ private fun BankTopBarRow(state: BankUiState, subtitle: String?, onIntent: (Bank
         )
         MoreMenu(
             canReset = state.canReset,
+            canAllBuyIn = state.players.any { !it.buyIn },
+            onAllBuyIn = { onIntent(BankIntent.AllBoughtIn) },
             onReset = { onIntent(BankIntent.ShowResetConfirm) },
             onRegulars = { onIntent(BankIntent.ShowRegulars) },
         )
     }
 }
 
-/** ⋮: tonight's players from the regulars (any time, a late arrival too), and Reset. */
+/** ⋮: tonight's players from the regulars (any time, a late arrival too), every buy-in at once, and Reset. */
 @Composable
-private fun MoreMenu(canReset: Boolean, onReset: () -> Unit, onRegulars: () -> Unit) {
+private fun MoreMenu(
+    canReset: Boolean,
+    canAllBuyIn: Boolean,
+    onAllBuyIn: () -> Unit,
+    onReset: () -> Unit,
+    onRegulars: () -> Unit,
+) {
     var open by remember { mutableStateOf(false) }
     Box {
         PokerIconButton(
@@ -125,6 +133,16 @@ private fun MoreMenu(canReset: Boolean, onReset: () -> Unit, onRegulars: () -> U
                 },
                 leadingIcon = { Icon(PokerIcons.People, contentDescription = null, tint = PokerColors.PokerGold) },
             )
+            if (canAllBuyIn) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.bank_all_bought_in), color = PokerColors.CardWhite) },
+                    onClick = {
+                        open = false
+                        onAllBuyIn()
+                    },
+                    leadingIcon = { Icon(PokerIcons.Check, contentDescription = null, tint = PokerColors.PokerGold) },
+                )
+            }
             DropdownMenuItem(
                 text = { Text(
                     stringResource(R.string.bank_reset_menu),

@@ -12,7 +12,7 @@ Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Build it
 
-You need JDK 21 and the Android SDK (API 34). The modules target Java 17 bytecode but build with a
+You need JDK 21 and the Android SDK (API 36). The modules target Java 17 bytecode but build with a
 JDK 21 toolchain, which is also what F-Droid's build server has.
 
 ```bash

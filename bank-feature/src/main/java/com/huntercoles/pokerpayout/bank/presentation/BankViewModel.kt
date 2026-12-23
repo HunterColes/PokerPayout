@@ -3,6 +3,8 @@ package com.huntercoles.pokerpayout.bank.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.huntercoles.pokerpayout.core.constants.TournamentConstants
+import com.huntercoles.pokerpayout.core.domain.history.NightResults
+import com.huntercoles.pokerpayout.core.domain.history.NightStore
 import com.huntercoles.pokerpayout.core.domain.model.BankPlayer
 import com.huntercoles.pokerpayout.core.domain.model.BountyMode
 import com.huntercoles.pokerpayout.core.domain.model.ClockStatus
@@ -65,7 +67,7 @@ import javax.inject.Inject
  */
 @HiltViewModel
 // One small function per action, and one injected source per thing the Bank reads (settings, records,
-// the clock, the cue sound, the snackbar, the envelope draw, the settle-up, the regulars).
+// the clock, the cue sound, the snackbar, the envelope draw, the settle-up, the regulars, History).
 @Suppress("TooManyFunctions", "LongParameterList")
 class BankViewModel @Inject constructor(
     private val tournamentPreferences: TournamentPreferences,
@@ -77,7 +79,8 @@ class BankViewModel @Inject constructor(
     private val feedback: BankFeedback,
     private val drawEnvelope: DrawEnvelopeUseCase,
     private val settleUp: SettleUpUseCase,
-    private val regulars: Regulars
+    private val regulars: Regulars,
+    private val nights: NightStore,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(BankUiState())
@@ -95,6 +98,9 @@ class BankViewModel @Inject constructor(
     init {
         // Initialize with saved player count, dropping data of players removed while we were away
         updatePlayerCount(tournamentPreferences.getPlayerCount())
+
+        // A night saved on the Payouts tab, or deleted in History
+        viewModelScope.launch { nights.nights.collect { updateCalculations() } }
 
         // Follow the Tournament tab live: player count, amounts, payout structure.
         viewModelScope.launch {
@@ -156,6 +162,7 @@ class BankViewModel @Inject constructor(
         when (intent) {
             is BankIntent.PlayerNameChanged -> updatePlayerName(intent.playerId, intent.name)
             is BankIntent.BuyInToggled -> toggleBuyIn(intent.playerId)
+            BankIntent.AllBoughtIn -> allBoughtIn()
             is BankIntent.AddPurchase -> addPurchase(intent.playerId, intent.kind)
             is BankIntent.OpenCount -> openCount(intent.playerId, intent.kind)
             is BankIntent.SetCount -> setCount(intent.playerId, intent.kind, intent.count)
@@ -314,6 +321,12 @@ class BankViewModel @Inject constructor(
             feedback.buyIn(player.name, player.entryCents(_uiState.value.money))
         }
         record(message) { players, order -> players.replace(player.copy(buyIn = !player.buyIn)) to order }
+    }
+
+    private fun allBoughtIn() {
+        val open = _uiState.value.players.count { !it.buyIn }
+        if (open == 0) return
+        record(feedback.allBuyIns(open)) { players, order -> players.map { it.copy(buyIn = true) } to order }
     }
 
     private fun purchasePrice(kind: Purchase): Long = with(_uiState.value.money) {
@@ -722,7 +735,7 @@ class BankViewModel @Inject constructor(
         updateCalculations()
     }
 
-    private fun PlayerData.toBankPlayer() = BankPlayer(
+    internal fun PlayerData.toBankPlayer() = BankPlayer(
         id = id,
         boughtIn = buyIn,
         paidOut = paidOut,
@@ -750,6 +763,8 @@ class BankViewModel @Inject constructor(
         val rows = buildBankRows(
             BankRowInput(state.players, state.eliminationOrder, result, config.money, state.rebuyWindow, state.addOnWindow)
         )
+        val tonight = NightResults.of(result, bankPlayers, state.players.associate { it.id to it.name })
+        val nightSaved = tonight != null && nights.holds(tonight, result.pool.prizePoolCents)
         val canReset = !bankPreferences.isInDefaultState(state.players.size)
         val plan = settleUp(result, bankPlayers, config.money)
         val ticks = keptTicks(state.settlePaid, plan)
@@ -770,6 +785,7 @@ class BankViewModel @Inject constructor(
                 payoutSettings = tournamentPreferences.getPayoutSettings(),
                 placeByPlayer = result.standings.placeByPlayer,
                 championId = result.championId,
+                nightSaved = nightSaved,
                 rows = rows,
                 canReset = canReset,
                 undoLabel = undoStack.lastOrNull()?.message,

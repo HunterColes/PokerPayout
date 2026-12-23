@@ -25,6 +25,10 @@ class NightStore @Inject constructor(@ApplicationContext context: Context) {
     /** Every saved night, the latest first. */
     val nights: StateFlow<List<SavedNight>> = _nights.asStateFlow()
 
+    /** True when a saved night has exactly these results. */
+    fun holds(players: List<NightPlayer>, prizePoolCents: Long): Boolean =
+        _nights.value.any { it.prizePoolCents == prizePoolCents && it.players == players }
+
     fun get(id: Long): SavedNight? = _nights.value.firstOrNull { it.id == id }
 
     /** Saves [night] as a new night, with an id of its own; returns what was saved. */

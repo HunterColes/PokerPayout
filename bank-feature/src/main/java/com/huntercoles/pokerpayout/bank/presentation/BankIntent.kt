@@ -16,6 +16,9 @@ sealed interface BankIntent {
     /** Buy-in cell: paid, or not paid any more. */
     data class BuyInToggled(val playerId: Int) : BankIntent
 
+    /** The menu's "Everyone has bought in": every buy-in still open, marked paid in one action. */
+    data object AllBoughtIn : BankIntent
+
     /** Tap Rebuy or Add-on: one more, at today's price, while the column is open. */
     data class AddPurchase(val playerId: Int, val kind: Purchase) : BankIntent
 

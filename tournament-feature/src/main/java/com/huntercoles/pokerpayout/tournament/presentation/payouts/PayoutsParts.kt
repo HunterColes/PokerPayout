@@ -46,8 +46,6 @@ import com.huntercoles.pokerpayout.core.design.icons.PokerIcons
 import com.huntercoles.pokerpayout.core.domain.model.ordinalOf
 import com.huntercoles.pokerpayout.core.utils.FormatUtils.formatMoney
 import com.huntercoles.pokerpayout.tournament.R
-import java.util.Locale
-import kotlin.math.roundToInt
 
 /** A card's eyebrow with its status at the other end; the status moves under it when the line is full. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -205,9 +203,10 @@ internal val StatusIconSize = 18.dp
 @Composable
 internal fun PayoutRows(rows: List<PayoutRowModel>) {
     val placeWidth = rememberPlaceWidth(rows)
+    val shares = shownShares(rows.map { it.sharePercent })
     rows.forEachIndexed { index, row ->
         if (index > 0) HorizontalDivider(color = PokerColors.FeltLine)
-        PayoutRow(row, placeWidth)
+        PayoutRow(row, placeWidth, shares[index])
     }
 }
 
@@ -227,10 +226,10 @@ private fun rememberPlaceWidth(rows: List<PayoutRowModel>): Dp {
 }
 
 @Composable
-private fun PayoutRow(row: PayoutRowModel, placeWidth: Dp) {
+private fun PayoutRow(row: PayoutRowModel, placeWidth: Dp, shownShare: String) {
     val first = row.place == 1
     val holder = row.holderName ?: stringResource(R.string.payouts_still_playing)
-    val share = shareText(row.sharePercent)
+    val share = stringResource(R.string.payouts_share_percent, shownShare)
     // Place, name and amount share a baseline; the share bar starts under the name at any font size.
     Row(
         modifier = Modifier
@@ -280,18 +279,6 @@ private fun PayoutRow(row: PayoutRowModel, placeWidth: Dp) {
 /** The place column's narrowest ("1st" at the default font size fits with room to spare). */
 private val PlaceWidth = 44.dp
 
-/** "29%"; one decimal for a share under 10% ("4.5%"). */
-@Composable
-private fun shareText(percent: Double): String {
-    val text = if (percent < SMALL_SHARE) {
-        String.format(Locale.US, "%.1f", percent).removeSuffix(".0")
-    } else {
-        percent.roundToInt().toString()
-    }
-    return stringResource(R.string.payouts_share_percent, text)
-}
-
-private const val SMALL_SHARE = 10.0
 private const val PERCENT = 100f
 
 @Composable

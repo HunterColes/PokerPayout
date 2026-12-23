@@ -17,7 +17,7 @@ import com.huntercoles.pokerpayout.tools.presentation.OddsCalculatorViewModel
 /**
  * The odds route (S8, S9) and run it out (S10), which is a full-screen state of the same route:
  * back leaves run it out first. The header's ⤢ in run it out turns the phone to landscape until
- * it's pressed again or run it out closes.
+ * it's pressed again or run it out closes (Android 16 tablets don't turn, so they don't show it).
  */
 @Composable
 fun OddsCalculatorScreen(

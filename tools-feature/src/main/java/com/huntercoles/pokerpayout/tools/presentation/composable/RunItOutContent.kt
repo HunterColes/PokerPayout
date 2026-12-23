@@ -29,6 +29,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -45,11 +46,23 @@ import com.huntercoles.pokerpayout.core.design.components.PokerPill
 import com.huntercoles.pokerpayout.core.design.components.PokerPillTone
 import com.huntercoles.pokerpayout.core.design.components.PokerTopBar
 import com.huntercoles.pokerpayout.core.design.icons.PokerIcons
+import com.huntercoles.pokerpayout.core.presentation.OrientationPolicy
 import com.huntercoles.pokerpayout.tools.R
 import com.huntercoles.pokerpayout.tools.presentation.OddsCalculatorIntent
 import com.huntercoles.pokerpayout.tools.presentation.RunOutState
 import com.huntercoles.pokerpayout.tools.presentation.Street
 import kotlin.math.abs
+
+/** The header's ⤢, where Android lets the app turn the screen (see [OrientationPolicy.canTurn]). */
+@Composable
+private fun LandscapeToggle(landscape: Boolean, onIntent: (OddsCalculatorIntent) -> Unit) {
+    if (!OrientationPolicy.canTurn(LocalConfiguration.current.smallestScreenWidthDp)) return
+    PokerIconButton(
+        icon = if (landscape) PokerIcons.Close else PokerIcons.Fullscreen,
+        contentDescription = stringResource(if (landscape) R.string.odds_runout_portrait else R.string.odds_runout_landscape),
+        onClick = { onIntent(OddsCalculatorIntent.SetRunOutLandscape(!landscape)) },
+    )
+}
 
 /**
  * Run it out (S10), the full-screen sweat inside the odds route. The board deals one street at a
@@ -67,17 +80,12 @@ internal fun RunItOutContent(
     BoxWithConstraints(modifier.fillMaxSize().background(PokerColors.PokerBlack)) {
         val twoPanes = maxWidth > maxHeight && maxWidth >= TWO_PANES_FROM
         Column(Modifier.fillMaxSize()) {
-            val toggle = if (runOut.landscape) R.string.odds_runout_portrait else R.string.odds_runout_landscape
             PokerTopBar(
                 title = stringResource(R.string.odds_runout_title),
                 subtitle = runOutStatus(runOut),
                 onBack = { onIntent(OddsCalculatorIntent.ExitRunItOut) },
             ) {
-                PokerIconButton(
-                    icon = if (runOut.landscape) PokerIcons.Close else PokerIcons.Fullscreen,
-                    contentDescription = stringResource(toggle),
-                    onClick = { onIntent(OddsCalculatorIntent.SetRunOutLandscape(!runOut.landscape)) },
-                )
+                LandscapeToggle(runOut.landscape, onIntent)
             }
             if (twoPanes) {
                 Row(

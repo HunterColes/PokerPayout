@@ -21,6 +21,10 @@ scripts/release/fdroid-status.sh 1.2.0
 Every script prints one line per stage. Full logs and artifacts go to
 `build/release/<tag>/` (or `<tag>-dry-run/`).
 
+The paid Google Play edition is a separate module with its own application ID, key and script
+(`:app-play`, `scripts/release/play.sh`): see [store/google-play/README.md](../store/google-play/README.md).
+Nothing on this page applies to it, and it changes nothing here.
+
 ## One-time setup
 
 | What | How | Status |
@@ -286,6 +290,7 @@ captions for screenshots, so the feature list in `full_description.txt` carries 
 | `scripts/release/fdroid-mr.sh` | fdroiddata MR via the GitLab API |
 | `scripts/release/new-signing-key.sh` | one-time key creation (owner runs it) |
 | `scripts/release/verify-signing.sh`, `VerifySigning.java` | checks `keystore.properties` against the keystore and the pinned fingerprint, prints pass/fail only |
+| `scripts/release/play.sh`, `lib/check_aab.py` | builds and checks the Google Play bundle (`:app-play`); see [store/google-play](../store/google-play/README.md) |
 | `scripts/release/lib/apkdiff.py` | F-Droid-equivalent APK comparison (stdlib only) |
 | `scripts/release/lib/fdroid_strip_signing.py` | re-implementation of fdroidserver's signing-config strip |
 | `scripts/release/lib/metadata.py` | version bump, fdroiddata YAML edits, notes → What's New |

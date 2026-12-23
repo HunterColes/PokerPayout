@@ -1,6 +1,7 @@
 @file:Suppress("UnstableApiUsage")
 
 include(":app")
+include(":app-play") // the paid Google Play edition; F-Droid and GitHub publish :app
 include(":tournament-feature")
 include(":bank-feature")
 include(":tools-feature")

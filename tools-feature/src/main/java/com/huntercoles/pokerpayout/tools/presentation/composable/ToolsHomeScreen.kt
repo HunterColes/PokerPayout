@@ -61,6 +61,7 @@ import com.huntercoles.pokerpayout.core.navigation.NavigationDestination
 import com.huntercoles.pokerpayout.core.navigation.NavigationManager
 import com.huntercoles.pokerpayout.core.utils.MoneyFormat
 import com.huntercoles.pokerpayout.tools.R
+import com.huntercoles.pokerpayout.tools.presentation.AboutSection
 import com.huntercoles.pokerpayout.tools.presentation.ToolsHomeIntent
 import com.huntercoles.pokerpayout.tools.presentation.ToolsHomeUiState
 import com.huntercoles.pokerpayout.tools.presentation.ToolsHomeViewModel
@@ -123,12 +124,14 @@ private val ToolGroups = listOf(
 
 /**
  * The Tools tab (S7): the tools in the order of a night (before the game, during play, the end of
- * the night), then Sound and music, then the settings (currency and backup), then the app's promise.
+ * the night), then Sound and music, then the settings (currency and backup), then
+ * [AboutSection] if this edition of the app has one, then the app's promise.
  */
 @Composable
 fun ToolsHomeScreen(
     navigationManager: NavigationManager,
     viewModel: ToolsHomeViewModel = hiltViewModel(),
+    about: AboutSection? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -146,11 +149,12 @@ fun ToolsHomeScreen(
         },
         versionName = versionName,
         onAllowNotifications = { openNotificationSettings(context) },
+        about = about,
     )
 }
 
 /** Stateless S7, for the app and for screenshot tests. */
-@Suppress("LongParameterList") // state, intents, tool links, version, modifier, notification settings
+@Suppress("LongParameterList") // state, intents, tool links, version, modifier, notification settings, About
 @Composable
 fun ToolsHomeContent(
     state: ToolsHomeUiState,
@@ -159,6 +163,7 @@ fun ToolsHomeContent(
     versionName: String,
     modifier: Modifier = Modifier,
     onAllowNotifications: () -> Unit = {},
+    about: AboutSection? = null,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         PokerTopBar(title = stringResource(R.string.tools_title), subtitle = stringResource(R.string.tools_subtitle))
@@ -200,6 +205,7 @@ fun ToolsHomeContent(
                 description = stringResource(R.string.tools_backup_description),
                 onClick = { onOpenTool(NavigationDestination.Backup) },
             )
+            if (about != null) AboutRows(about, onOpenTool)
             Text(
                 text = stringResource(R.string.tools_footer, versionName),
                 style = MaterialTheme.typography.bodySmall,
@@ -210,6 +216,21 @@ fun ToolsHomeContent(
                     .padding(horizontal = PokerDimens.SpacingMedium, vertical = PokerDimens.SpacingSmall),
             )
         }
+    }
+}
+
+/** The rows this edition of the app adds ([AboutSection]). */
+@Composable
+private fun AboutRows(about: AboutSection, onOpenTool: (NavigationDestination) -> Unit) {
+    val context = LocalContext.current
+    GroupHeading(stringResource(about.title))
+    about.rows.forEach { row ->
+        ToolRow(
+            icon = row.icon,
+            title = stringResource(row.title),
+            description = stringResource(row.description),
+            onClick = { row.open(context, onOpenTool) },
+        )
     }
 }
 

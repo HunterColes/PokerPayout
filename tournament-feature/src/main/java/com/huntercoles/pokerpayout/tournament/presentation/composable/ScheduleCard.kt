@@ -90,10 +90,10 @@ private fun DoneRow(done: List<ClockSegment>, formatter: NumberFormat) {
         first.level == last.level -> stringResource(R.string.schedule_level, first.level)
         else -> stringResource(R.string.schedule_levels_range, first.level, last.level)
     }
-    val span = if (first != null && last != null) {
-        stringResource(R.string.schedule_done_span, blindsText(first, formatter), blindsText(last, formatter))
-    } else {
-        ""
+    val span = when {
+        first == null || last == null -> ""
+        first.level == last.level -> blindsText(first, formatter)
+        else -> stringResource(R.string.schedule_done_span, blindsText(first, formatter), blindsText(last, formatter))
     }
     val breakText = when (breaks.size) {
         0 -> null

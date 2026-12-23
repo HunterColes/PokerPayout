@@ -22,6 +22,7 @@ import com.huntercoles.pokerpayout.core.design.components.PokerAppShell
 import com.huntercoles.pokerpayout.core.design.components.RequestShellChrome
 import com.huntercoles.pokerpayout.core.design.components.pokerNavItems
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -82,6 +83,13 @@ class ScreenOrientationTest {
         assertEquals(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, requested)
         assertTrue(OrientationPolicy.isTablet(600))
         assertEquals(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, OrientationPolicy.base(599))
+    }
+
+    @Test
+    fun `an Android 16 tablet won't turn when asked, phones and older tablets will`() {
+        assertFalse(OrientationPolicy.canTurn(600, sdk = 36))
+        assertTrue(OrientationPolicy.canTurn(599, sdk = 36))
+        assertTrue(OrientationPolicy.canTurn(600, sdk = 35))
     }
 
     @Test

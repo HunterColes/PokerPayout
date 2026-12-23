@@ -55,7 +55,8 @@ import javax.inject.Inject
  *
  * Big moments (PP-111): the knockouts the Bank records (from its tab or the table view's Knock out)
  * bring the bubble, in the money, the final table, heads-up and the champion; each shows on the
- * clock once ([ClockMoments]), and an Undo takes it back.
+ * clock once ([ClockMoments]), and an Undo takes it back. A champion ends the night: the running clock
+ * pauses, so no later level is called out, and runs again if the last knockout is taken back.
  */
 @HiltViewModel
 @Suppress("LongParameterList") // one injected source per thing the clock reads
@@ -83,6 +84,8 @@ class TimerViewModel @Inject constructor(
 
     /** While paused, the projected end time moves with the wall clock; this keeps it current. */
     private var wallJob: Job? = null
+
+    private val championHold = ChampionHold(timerPreferences)
 
     /** Play time at the previous look, to detect sound cues crossed since. */
     private var lastSeenMillis = 0L
@@ -197,6 +200,8 @@ class TimerViewModel @Inject constructor(
                 anchor = ClockAnchor.stopped(elapsed)
                 timerPreferences.saveClock(anchor)
             }
+            // 1.4.28 left a finished night locked; an update must not wait for a reset to unlock it
+            if (state.isFinished) tournamentPreferences.setTournamentLocked(false)
             show(elapsed, playCues = false)
             followWallClockWhilePaused()
         }
@@ -252,6 +257,8 @@ class TimerViewModel @Inject constructor(
 
     private fun toggleTimer() {
         val state = _uiState.value
+        // The host's own Play or Pause stands: an Undo of the last knockout no longer changes it
+        championHold.release()
         when {
             state.isFinished -> Unit
             state.isRunning -> pause()
@@ -282,6 +289,7 @@ class TimerViewModel @Inject constructor(
     private fun stopAt(stopped: ClockAnchor) {
         tickJob?.cancel()
         tickJob = null
+        cues.cancelHeldMoment()
         anchor = stopped
         saves.paused(anchor)
         _uiState.update { it.copy(isRunning = false) }
@@ -307,7 +315,10 @@ class TimerViewModel @Inject constructor(
         when {
             saved == null || saved == anchor || !live -> Unit
             anchor.running && !saved.running -> stopAt(saved)
-            !anchor.running && saved.running -> runFrom(saved)
+            !anchor.running && saved.running -> {
+                championHold.release()
+                runFrom(saved)
+            }
         }
     }
 
@@ -399,6 +410,7 @@ class TimerViewModel @Inject constructor(
         timerPreferences.saveClock(anchor)
         timerPreferences.setIsFinished(true)
         lastSeenMillis = anchor.elapsedMillis
+        tournamentPreferences.setTournamentLocked(false)
         _uiState.update { it.copy(isRunning = false, isFinished = true, elapsedSeconds = endSeconds, endsAtWallClock = null) }
     }
 
@@ -406,6 +418,7 @@ class TimerViewModel @Inject constructor(
         val state = _uiState.value
         val target = state.timeline.segments.getOrNull(index) ?: return
         markStarted()
+        cues.cancelHeldMoment()
         val elapsed = target.startSeconds * MILLIS_PER_SECOND
         anchor = anchorAt(elapsed, running = anchor.running)
         timerPreferences.saveClock(anchor)
@@ -454,8 +467,10 @@ class TimerViewModel @Inject constructor(
         tickJob?.cancel()
         tickJob = null
         stopFollowingWallClock()
+        cues.cancelHeldMoment()
         anchor = ClockAnchor()
         lastSeenMillis = 0
+        championHold.release()
         timerPreferences.resetTimer()
         tournamentPreferences.setTournamentLocked(false)
         _uiState.update {
@@ -479,6 +494,7 @@ class TimerViewModel @Inject constructor(
         // The anchor is already saved; a running clock resumes from it in the next process.
         tickJob?.cancel()
         wallJob?.cancel()
+        cues.cancelHeldMoment()
         super.onCleared()
     }
 
@@ -494,6 +510,7 @@ class TimerViewModel @Inject constructor(
             tickJob?.cancel()
             tickJob = null
             stopFollowingWallClock()
+            cues.cancelHeldMoment()
             anchor = ClockAnchor()
             lastSeenMillis = 0
             timerPreferences.resetTimer()
@@ -705,6 +722,7 @@ class TimerViewModel @Inject constructor(
                     tableConfig = config
                     bank = bankCounts
                     refreshTable()
+                    holdForChampion()
                 }
         }
         // PP-114: the places paid follow a currency picked on another tab (the yen rounds to ¥100s)
@@ -729,6 +747,17 @@ class TimerViewModel @Inject constructor(
             tournamentPreferences.setupRevision.drop(1).collect {
                 if (!_uiState.value.hasTimerStarted) changeSetup { loadConfig(frozen = false) }
             }
+        }
+    }
+
+    /** [ChampionHold] on the table as it is now. */
+    private fun holdForChampion() {
+        val state = _uiState.value
+        val champion = state.table.championName != null
+        when (championHold.look(champion, state.isRunning, bank.eliminated.size, tableConfig.numPlayers)) {
+            ChampionMove.PAUSE -> pause()
+            ChampionMove.RESUME -> if (state.hasTimerStarted && !state.isRunning && !state.isFinished) start()
+            null -> Unit
         }
     }
 

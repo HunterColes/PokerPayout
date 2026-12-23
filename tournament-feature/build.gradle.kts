@@ -12,7 +12,7 @@ plugins {
 }
 
 android {
-    compileSdk = 34
+    compileSdk = 36
     namespace = "com.huntercoles.pokerpayout.tournament"
 
     defaultConfig {
@@ -20,7 +20,7 @@ android {
     }
 
     testOptions {
-        targetSdk = 34
+        targetSdk = 36
         // Robolectric needs the merged manifest to start the Compose test activity
         unitTests.isIncludeAndroidResources = true
     }

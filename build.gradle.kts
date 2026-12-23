@@ -30,7 +30,11 @@ allprojects {
     // Regenerate with ./gradlew updateLintBaseline.
     listOf("com.android.application", "com.android.library").forEach { pluginId ->
         plugins.withId(pluginId) {
-            (extensions.getByName("android") as com.android.build.api.dsl.CommonExtension<*, *, *, *, *, *>).lint {
+            val android = extensions.getByName("android") as com.android.build.api.dsl.CommonExtension<*, *, *, *, *, *>
+            // Named, because AGP 8.10.1's default (35.0.0) is not on the forge's runner, whose SDK is
+            // read-only. Without this the gate fails when Gradle tries to download it.
+            android.buildToolsVersion = "36.0.0"
+            android.lint {
                 baseline = file("lint-baseline.xml")
                 abortOnError = true
                 // Toolchain noise, not code findings: "a newer version of X is available" changes

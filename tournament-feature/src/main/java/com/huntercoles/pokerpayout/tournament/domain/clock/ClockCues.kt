@@ -12,6 +12,8 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import android.os.Handler
+import android.os.Looper
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -70,6 +72,7 @@ data class CueActions(val sound: CueEvent?, val vibrate: SilentCue?, val flash: 
  * Called on the main thread.
  */
 @Singleton
+@Suppress("TooManyFunctions") // every way a cue sounds, and what each must not cut off
 class ClockCues @Inject constructor(
     private val soundManager: SoundManager,
     private val audioPreferences: AudioPreferences,
@@ -103,6 +106,17 @@ class ClockCues @Inject constructor(
      * timeline: a switch of the lead moves a change's sound cue, and it must still play once.
      */
     private val sounded = mutableMapOf<Any, Long>()
+
+    /** When the change sound last started is over (monotonic). */
+    private var changeEndsAt = 0L
+
+    /** Counts the moments asked for and the cancels: a held sound plays only if neither came since. */
+    private var momentsAsked = 0
+
+    /** Runs an action after some milliseconds; a test puts in its own. */
+    internal var later: (Long, () -> Unit) -> Unit = { millis, action ->
+        Handler(Looper.getMainLooper()).postDelayed(action, millis)
+    }
 
     /** The custom cue sound when it is on, picked and readable at the last try; null plays the pack. */
     private val custom: CustomCueSound?
@@ -163,12 +177,16 @@ class ClockCues @Inject constructor(
         val fresh = crossed.filter { it !in played }
             .filterNot { it.kind == ClockCueKind.SOUND && changeOf(it, look) in sounded }
         fresh.forEach { played[it] = now }
+        // A new change to call out: a moment still waiting on the last one is old news
+        if (fresh.any { it.kind == ClockCueKind.SOUND && it.event in CHANGE_EVENTS }) cancelHeldMoment()
         fresh.filter { it.kind == ClockCueKind.SOUND }.forEach { sounded[changeOf(it, look)] = now }
         val actions = CueActions.of(fresh, audioPreferences.getVibrateCues(), audioPreferences.getFlashCues())
         actions.sound?.let { event ->
             val cue = fresh.firstOrNull { it.kind == ClockCueKind.SOUND }
             val handled = cue != null && event in CHANGE_EVENTS && playCustom(cue, look)
-            if (!handled) pack().soundFor(event)?.let(soundManager::playSound)
+            val packSound = pack().soundFor(event)?.takeUnless { handled }
+            packSound?.let(soundManager::playSound)
+            if (packSound != null && event in CHANGE_EVENTS) changeEndsAt = now + CHANGE_SOUNDING_MILLIS
         }
         actions.vibrate?.let { vibrator.vibrate(it) }
         actions.flash?.let { flashEvents.tryEmit(it) }
@@ -185,7 +203,10 @@ class ClockCues @Inject constructor(
         val at = look?.nowMillis ?: cue.atMillis
         val offset = look?.let { ClockCueTimes.soundOffsetMillis(it.timeline, cue, at, lead) } ?: 0L
         val opened = soundManager.playFile(sound.uri, offset, sound.endMillis)
-        if (!opened) {
+        if (opened) {
+            val length = if (sound.endMillis > 0) sound.endMillis - offset else CHANGE_SOUNDING_MILLIS
+            changeEndsAt = timeSource.elapsedRealtimeMillis() + length
+        } else {
             customCue?.setMissing(true)
             // The packs' cue for this change comes at the default lead: a later look crosses it as usual
             played.remove(cue)
@@ -201,8 +222,25 @@ class ClockCues @Inject constructor(
      * muted or not as the Sound section says; an empty slot is silent. The moment itself shows on
      * the clock, so it neither vibrates nor flashes.
      */
-    fun playMoment(event: CueEvent) {
-        pack().soundFor(event)?.let(soundManager::playSound)
+    fun playMoment(event: CueEvent) = playWhenClear(event, ++momentsAsked)
+
+    /**
+     * Drops a big moment's sound that is still waiting, once it no longer applies: an Undo, Pause,
+     * Reset or jump, the next change, or the clock's screen going for good. What is sounding plays on.
+     */
+    fun cancelHeldMoment() {
+        momentsAsked++
+    }
+
+    /** A big moment's sound waits for a change still being called out; the champion's cuts it off. */
+    private fun playWhenClear(event: CueEvent, asked: Int) {
+        if (asked != momentsAsked) return
+        val wait = changeEndsAt - timeSource.elapsedRealtimeMillis()
+        if (event == CueEvent.BIG_MOMENT && wait > 0) {
+            later(wait) { playWhenClear(event, asked) }
+        } else {
+            pack().soundFor(event)?.let(soundManager::playSound)
+        }
     }
 
     private companion object {
@@ -217,6 +255,9 @@ class ClockCues @Inject constructor(
          * lead plus the grace, shorter than a level, so a real second pass still plays.
          */
         const val SAME_CHANGE_MILLIS = 55_000L
+
+        /** How long a change's pack sound may still be sounding: the longest is Chimes' game over, 8.95 s. */
+        const val CHANGE_SOUNDING_MILLIS = 9_000L
 
         /** The sounds timed to peak on a change: the only ones a custom sound replaces. */
         val CHANGE_EVENTS = setOf(CueEvent.LEVEL_UP, CueEvent.BREAK_START, CueEvent.BREAK_END, CueEvent.GAME_OVER)

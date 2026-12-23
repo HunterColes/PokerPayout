@@ -13,6 +13,7 @@
     <string name="deal_players_from_bank">Still in, from the Bank</string>
     <string name="deal_players_typed">Typed for this deal</string>
     <string name="deal_chips_hint">Chips</string>
+    <string name="deal_chips_counted">%1$s chips typed · %2$s sold tonight</string>
     <!-- TalkBack: "Chips Dana has" -->
     <string name="deal_chips_description">Chips %1$s has</string>
 

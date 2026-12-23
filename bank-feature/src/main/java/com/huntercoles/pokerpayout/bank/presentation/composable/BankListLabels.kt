@@ -116,7 +116,16 @@ internal fun LateEntryFooter(state: BankUiState, onLateEntry: () -> Unit) {
 /** Under the list: where the cutoffs stand ("Rebuys closed after level 4 · add-ons closed after break 1."). */
 @Composable
 internal fun CutoffNote(state: BankUiState) {
-    if (!state.isRebuyEnabled || state.rebuyWindow == PurchaseWindow.NoCutoff) return
+    // Once somebody has won and everyone is paid, what is left is saving the night
+    val finished = state.championId != null
+    if (finished && state.summary.stillToPayCents == 0L && !state.nightSaved) {
+        FooterNote(stringResource(R.string.bank_note_save_night))
+        return
+    }
+    // A finished night promises no more rebuys; a closed cutoff still explains a tap that does nothing
+    val anyClosed = !state.rebuyWindow.isOpen || (state.isAddOnEnabled && !state.addOnWindow.isOpen)
+    val noCutoff = !state.isRebuyEnabled || state.rebuyWindow == PurchaseWindow.NoCutoff
+    if (noCutoff || (finished && !anyClosed)) return
     val rebuys = rebuyNote(state.rebuyWindow).orEmpty()
     val addOns = if (state.isAddOnEnabled) addOnNote(state.addOnWindow) else null
     val windows = if (addOns != null) {
@@ -124,10 +133,14 @@ internal fun CutoffNote(state: BankUiState) {
     } else {
         stringResource(R.string.bank_note_rebuys_only, rebuys)
     }
-    val anyClosed = !state.rebuyWindow.isOpen || (state.isAddOnEnabled && !state.addOnWindow.isOpen)
     val taken = stringResource(R.string.bank_note_taken)
+    FooterNote(if (anyClosed) stringResource(R.string.bank_note_then, windows, taken) else windows)
+}
+
+@Composable
+private fun FooterNote(text: String) {
     Text(
-        text = if (anyClosed) stringResource(R.string.bank_note_then, windows, taken) else windows,
+        text = text,
         style = MaterialTheme.typography.bodySmall,
         color = PokerColors.Chalk,
         modifier = Modifier.padding(start = 2.dp, end = 2.dp, top = 10.dp),

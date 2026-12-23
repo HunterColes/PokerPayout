@@ -1,6 +1,6 @@
 [versions]
 # plugins
-android-gradle                      = "8.7.2"
+android-gradle                      = "8.10.1"
 detekt                              = "1.23.7"
 junit                               = "1.11.2.0"
 ksp                                 = "2.0.21-1.0.28"

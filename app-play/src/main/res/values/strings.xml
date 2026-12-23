@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Google Play edition's own words. -->
+<resources>
+    <!-- Takes the place of tools-feature's footer, which says the app is free -->
+    <string name="tools_footer">No ads, no accounts, no tracking.\nNo internet permission · v%1$s</string>
+
+    <string name="play_about_heading">About</string>
+    <string name="play_privacy_title">Privacy policy</string>
+    <string name="play_privacy_description">Opens fatline.ca/apps/poker-payout/privacy in your browser</string>
+    <string name="play_privacy_url" translatable="false">https://fatline.ca/apps/poker-payout/privacy</string>
+    <string name="play_licences_title">Licences</string>
+    <string name="play_licences_description">For Poker Payout and what it is built with</string>
+
+    <string name="play_licences_app">Poker Payout</string>
+    <string name="play_licences_app_note">The app\'s code is under the MIT License.</string>
+    <string name="play_licences_libraries">Libraries and icons</string>
+    <string name="play_licences_libraries_note">Android Jetpack (Compose, Material 3, Navigation, Lifecycle and the rest of AndroidX), Dagger and Hilt, Guava\'s ListenableFuture, Jakarta Inject, javax.inject, JetBrains annotations, JSR 305 annotations, Kotlin with its coroutines and serialization libraries, Timber, and icons from Material Symbols. All are under the Apache License 2.0.</string>
+    <string name="play_licences_font">Barlow Condensed</string>
+    <string name="play_licences_font_note">The typeface of the titles and the clock, under the SIL Open Font License 1.1.</string>
+</resources>

@@ -4,6 +4,7 @@
     python3 scripts/listing/feature_graphic.py                # writes the PNG
     python3 scripts/listing/feature_graphic.py --out x.png    # somewhere else, to look at it first
     python3 scripts/listing/feature_graphic.py --readme       # the README's picture (below)
+    python3 scripts/listing/feature_graphic.py --play         # Google Play's, which doesn't say "free"
 
 A felt table seen from above on the app's black ground, a gold line round the felt, the two cards of
 the app icon, the app's name in gold and one plain line. The colours are read from PokerColors.kt (the
@@ -32,12 +33,15 @@ COLORS_KT = os.path.join(REPO, "core/src/main/java/com/huntercoles/pokerpayout/c
 FONT_DIR = os.path.join(REPO, "core/src/main/res/font")
 ICON = os.path.join(REPO, "metadata/en-US/images/icon.png")
 OUT = os.path.join(REPO, "metadata/en-US/images/featureGraphic.png")
+PLAY_OUT = os.path.join(REPO, "store/google-play/images/feature_graphic.png")
 README_OUT = os.path.join(REPO, "docs/images/readme-table.png")
 
 WIDTH, HEIGHT = 1024, 500
 TITLE = "Poker Payout"
 # The owner's line (PP-040), set as two rows so it reads at phone size
 LINES = ("Tournament clock, payouts and bank.", "Free, no ads, offline.")
+# The Google Play edition is paid, and Google wants no price talk in the picture either way
+PLAY_LINES = ("Tournament clock, payouts and bank.", "No ads, no account, offline.")
 
 SUPERSAMPLE = 2  # drawn at twice the size, then scaled down, for smooth edges
 
@@ -100,7 +104,7 @@ def cards(height, color):
     return layer.resize((round(layer.width * scale), height), Image.LANCZOS)
 
 
-def draw(colors, readme=False):
+def draw(colors, readme=False, lines=LINES):
     s = SUPERSAMPLE
     w, h = WIDTH * s, HEIGHT * s
     # For the README the ground is cut away at the end. Drawn on the felt's own edge colour, the
@@ -128,7 +132,7 @@ def draw(colors, readme=False):
     title_font = font("bold", 118 * s)
     line_font = font("medium", 42 * s)
     title_box = d.textbbox((0, 0), TITLE, font=title_font)
-    line_boxes = [d.textbbox((0, 0), line, font=line_font) for line in LINES]
+    line_boxes = [d.textbbox((0, 0), line, font=line_font) for line in lines]
     text_width = max([title_box[2] - title_box[0]] + [b[2] - b[0] for b in line_boxes])
     gap = 56 * s
     left = (w - (card.width + gap + text_width)) // 2
@@ -148,7 +152,7 @@ def draw(colors, readme=False):
     y = (h - block) // 2
     d.text((x - title_box[0], y - title_box[1]), TITLE, font=title_font, fill=colors["PokerGold"])
     y += title_box[3] - title_box[1] + gap_title
-    for line, box in zip(LINES, line_boxes):
+    for line, box in zip(lines, line_boxes):
         d.text((x - box[0], y - box[1]), line, font=line_font, fill=colors["CardWhite"])
         y += box[3] - box[1] + gap_line
     if readme:
@@ -166,9 +170,10 @@ def main():
                                   "or with --readme docs/images/readme-table.png)")
     ap.add_argument("--readme", action="store_true",
                     help="the README's picture: the table alone on transparency, cut to its edge")
+    ap.add_argument("--play", action="store_true", help="Google Play's feature graphic (store/google-play/images)")
     a = ap.parse_args()
-    out = a.out or (README_OUT if a.readme else OUT)
-    image = draw(poker_colors(), readme=a.readme)
+    out = a.out or (README_OUT if a.readme else PLAY_OUT if a.play else OUT)
+    image = draw(poker_colors(), readme=a.readme, lines=PLAY_LINES if a.play else LINES)
     # No metadata chunks, so the file only changes when the picture does
     image.save(out, format="PNG", optimize=True)
     print("wrote %s (%dx%d, %d KB)" % (os.path.relpath(out, REPO), image.width, image.height, os.path.getsize(out) // 1024))

@@ -23,7 +23,7 @@ sound. It is written so that a person *or* an AI agent can run it unattended.
   `platform-tools/` and the system image
   `system-images/android-34/google_apis_playstore/x86_64`. No `cmdline-tools`
   (avdmanager/sdkmanager) are needed: `boot.sh` writes the AVD files itself, and Gradle
-  downloads missing `platforms;android-34` on first build.
+  downloads missing `platforms;android-36` on first build.
 * JDK 21 (all modules use `jvmToolchain(21)`; bytecode still targets 17). Commits from
   before the switch to JDK 21 need a JDK 17 toolchain that Gradle can find, for example one
   under `~/.gradle/jdks/` with a `.ready` marker file.
@@ -87,6 +87,7 @@ files and stdout stays short.
 | `matrix.sh [--full] [--profiles a,b] [--steps a,b] [--no-build] [--release] [--stop]` | The device matrix: the tour's steps once per screen profile, one report and contact sheet (section 10). |
 | `steps-matrix.sh` | The matrix's opt-in tour steps (profile, tab layout, rotation, table view, keyboard) and the rotation helpers. `tour.sh` sources it. |
 | `listing.sh [--release] [--no-build] [--stop] [--copy-from DIR]` | The store listing's phone screenshots: a home game played through with the tour, copied to `metadata/en-US/images/phoneScreenshots/` only if every step passed (docs/RELEASING.md, "Refreshing the store listing"). |
+| `PP_EDITION=play` (before any of these) | The Google Play edition (`:app-play`, `ca.fatline.pokerpayout`) instead of the F-Droid and GitHub app. Debug only: its release build is unsigned. With `listing.sh` the pictures go to `store/google-play/images/phone/`, or to `tablet/` with `PP_LISTING_SCREEN=tablet PP_UI_SCROLL=1` on a tablet AVD that ignores orientation requests, as Android 16 tablets do (`adb shell cmd window set-ignore-orientation-request true`). |
 | `steps-listing.sh` | The listing's opt-in tour steps (`listing-*`). `tour.sh` sources it. |
 | `steps-table-tools.sh` | The table tools' tour steps (Side pots, Split the prizes), part of the plain tour. `tour.sh` sources it after the seat draw steps. |
 | `layout_check.py <report dir>..` | Layout heuristics over a tour's dumps and screenshots: off-screen text, small or overlapping targets, cut text (section 10). Works on any tour report. |
@@ -1066,7 +1067,7 @@ may ignore them: the display stays as the user holds it, and an app that asks fo
 orientation is letterboxed in it. Newer releases drop the request altogether: the user can set an
 app to full screen in its aspect-ratio settings (AOSP has the override from Android 14 QPR1, where
 the device turns those settings on), and Android 16 does it by default for apps that target API 36
-on screens 600 dp and up. The app's requests then follow the user's own rotation. On a tablet the
+on screens 600 dp and up, as this one has since 1.4.29. The app's requests then follow the user's own rotation. On a tablet the
 app asks for a fixed orientation in one place only (`TournamentOrientation`): the table view (⤢)
 asks for landscape.
 

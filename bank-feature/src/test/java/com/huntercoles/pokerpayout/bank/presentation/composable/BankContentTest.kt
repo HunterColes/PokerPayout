@@ -2,10 +2,14 @@ package com.huntercoles.pokerpayout.bank.presentation.composable
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -13,6 +17,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -29,6 +34,10 @@ import com.huntercoles.pokerpayout.bank.presentation.BankTestKit
 import com.huntercoles.pokerpayout.bank.presentation.BankUiState
 import com.huntercoles.pokerpayout.bank.presentation.Purchase
 import com.huntercoles.pokerpayout.core.design.PokerTheme
+import com.huntercoles.pokerpayout.core.domain.history.NightResults
+import com.huntercoles.pokerpayout.core.domain.history.SavedNight
+import com.huntercoles.pokerpayout.core.domain.usecase.CalculatePayoutsUseCase
+import com.huntercoles.pokerpayout.core.domain.usecase.SettleTournamentUseCase
 import com.huntercoles.pokerpayout.core.domain.settle.Transfer
 import com.huntercoles.pokerpayout.core.navigation.NavTab
 import com.huntercoles.pokerpayout.core.testing.InAppShell
@@ -37,6 +46,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import java.time.LocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -93,6 +103,49 @@ class BankContentTest {
         // The last item of the list, under Late entry (PP-116): scrolled to before it is composed
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(note))
         compose.onNodeWithText(note).assertExists()
+    }
+
+    /** The note under the list once somebody has won: what is still to do, never more rebuys. */
+    @Test
+    fun aFinishedNightsFooterNote() {
+        val night = BankScenes.champion(kit)
+        var state by mutableStateOf(night.uiState.value)
+        setContent { CutoffNote(state) }
+        val save = "Everyone is paid. Save the night to History from the Payouts tab."
+        val closed = "Rebuys closed after level 4 · add-ons closed after break 1. Taken ones stay filled; hold one to correct it."
+        val champion = state
+        assertTrue(champion.championId != null && champion.summary.stillToPayCents > 0L)
+
+        // Unpaid, a cutoff closed: it still explains a tap that does nothing
+        compose.onNodeWithText(closed).assertExists()
+
+        // Unpaid, every column still open: no note at all
+        val open = BankScenes.rebuysOpen(kit).uiState.value
+        state = champion.copy(rebuyWindow = open.rebuyWindow, addOnWindow = open.addOnWindow)
+        compose.waitForIdle()
+        assertTrue(state.rebuyWindow.isOpen && state.addOnWindow.isOpen)
+        compose.onAllNodesWithText("Rebuys", substring = true).assertCountEquals(0)
+
+        // Everyone paid
+        with(kit) { champion.players.filterNot { it.paidOut }.forEach { night.send(BankIntent.SetPaid(it.id, true)) } }
+        state = night.uiState.value
+        assertEquals(0L, state.summary.stillToPayCents)
+        compose.waitForIdle()
+        compose.onNodeWithText(save).assertExists()
+
+        // Saved on the Payouts tab: nothing left to ask for
+        val players = with(night) { state.players.map { it.toBankPlayer() } }
+        val money = kit.tournamentPreferences.getCurrentTournamentConfig()
+        val settlement = SettleTournamentUseCase(CalculatePayoutsUseCase())(
+            players, state.eliminationOrder, money.money, money.payoutWeights, money.payoutRounding
+        )
+        val results = NightResults.of(settlement, players, state.players.associate { it.id to it.name })!!
+        kit.nights.add(SavedNight(0L, LocalDate.of(2026, 12, 21), null, settlement.pool.prizePoolCents, results))
+        kit.settle()
+        state = night.uiState.value
+        assertTrue(state.nightSaved)
+        compose.waitForIdle()
+        compose.onAllNodesWithText(save).assertCountEquals(0)
     }
 
     @Test

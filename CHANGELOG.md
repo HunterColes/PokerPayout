@@ -3,10 +3,38 @@
 Versions on master step up as each batch of work lands; a version is published (GitHub release, then
 F-Droid) only when it has a tag. Published versions link to their release notes.
 
-### Next (on master, not published)
+### 1.4.30 (being prepared, not published; 1.4.29 was never published)
 
-- **Blinds are up:** the Classic sound is new, with the same deep swell as before, a little warmer.
-- **Game over:** the Chimes sound fades in and is quieter, so it no longer makes you jump.
+- **Android 16:** the app is built for API 36 (it was 34), with the Android Gradle plugin 8.10.1. On
+  tablets Android no longer lets an app turn the screen by itself, so the table view and Run it out fill
+  the screen the way the tablet is held, and Run it out's landscape button is gone there.
+- **A Google Play edition** (`:app-play`), for a paid copy on Google Play with its own application ID. It is
+  the same app, plus a licences screen and a link to the privacy policy on Tools. The F-Droid and GitHub
+  app stays free and open source, with the same ID and key. Its listing, the answers for Google's forms and
+  how to build it are in [store/google-play](store/google-play/README.md).
+- **A champion stops the clock:** the last knockout pauses it, so no more blinds are called out
+  after the game is won. Undo that knockout and the clock runs again; a Bank reset or an added player leaves it paused.
+  A clock that has run out no longer leaves the payouts locked.
+- **Bank:** the menu has "Everyone has bought in" (one Undo takes it back). Once someone has won,
+  the old rebuy note goes, and when everyone is paid it says where to save the night, until it is saved.
+- **Split the prizes:** under the players, the chips typed against the chips sold tonight, so a
+  miscounted stack shows before anyone agrees to a deal.
+- **Payouts:** when whole percentages don't add up to 100 (50, 29, 22) they show to the tenth, and add
+  up to 100.
+- **Fixed:** the champion screen's close button sat under the status bar; a schedule with one level
+  played read "50 / 100 → 50 / 100"; the pool breakdown's "Total pool" included food, and is now
+  "Total to collect".
+- **Sounds:** Classic's blinds-up sound is new, with the same deep swell as before, a little warmer.
+  Chimes' game over fades in and is quieter. The cues are much closer in loudness. Classic's blinds-up
+  and Chimes' new level are louder, break ends and the big moments softer, the one-minute warning easier
+  to hear, and three Chimes sounds no longer start with a click. A big moment's sound waits for "blinds
+  are up" to finish.
+- **Payouts (#65):** when the rounding step leaves everything to 1st, the note says so for every such
+  table, not only when the pool is under one step.
+- **Empty lists (#62):** History, Music and Tonight's players share one empty-state note with an icon, a
+  title and a line saying what will show up there.
+- **Section labels (#71):** the plain section headers in Chip set, Seat draw, the History player sheet,
+  Side pots, Split the prizes and Run it out are in Chalk like the rest. Gold stays for live state and results.
 
 ## [1.4.28](https://github.com/HunterColes/PokerPayout/releases/tag/v1.4.28) (2026-11-02)
 

@@ -3,6 +3,8 @@ package com.huntercoles.pokerpayout.tools.presentation.composable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -24,6 +26,7 @@ import com.huntercoles.pokerpayout.tools.presentation.DealIntent
 import com.huntercoles.pokerpayout.tools.presentation.DealPlayer
 import com.huntercoles.pokerpayout.tools.presentation.DealUiState
 import com.huntercoles.pokerpayout.tools.presentation.DealViewModel
+import java.text.NumberFormat
 
 /** The deal maker route ("Split the prizes" in the Tools list). */
 @Composable
@@ -82,6 +85,16 @@ private fun DealPlayersCard(state: DealUiState, onIntent: (DealIntent) -> Unit) 
         )
         state.players.forEachIndexed { index, player ->
             DealPlayerWell(index, player, canRemove = state.canRemove, onIntent = onIntent)
+        }
+        // A stack miscounted shows up here, before anyone agrees to a deal
+        if (state.showChipCount) {
+            val chips = NumberFormat.getIntegerInstance()
+            val typed = chips.format(state.chipsTyped)
+            Text(
+                text = stringResource(R.string.deal_chips_counted, typed, chips.format(state.chipsInPlay)),
+                style = MaterialTheme.typography.bodySmall,
+                color = PokerColors.Chalk,
+            )
         }
         if (state.canAdd) {
             PokerButton(

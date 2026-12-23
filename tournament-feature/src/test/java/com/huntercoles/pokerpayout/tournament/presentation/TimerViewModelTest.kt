@@ -458,6 +458,46 @@ class TimerViewModelTest {
     }
 
     @Test
+    fun `a clock 1_4_28 left finished and locked is unlocked by the update`() {
+        // 1.4.28 ran out, saved the stopped clock as finished and left the tournament locked
+        context.getSharedPreferences("timer_prefs", Context.MODE_PRIVATE).edit()
+            .putBoolean("has_timer_started", true)
+            .putBoolean("is_finished", true)
+            .putBoolean("timer_running", false)
+            .putLong("clock_elapsed_ms", 240 * 60_000L)
+            .putLong("clock_anchor_realtime_ms", 0L)
+            .putLong("clock_anchor_wall_ms", 0L)
+            .putInt("clock_anchor_boot_count", -1)
+            .putInt("smallest_chip_at_start", 50)
+            .putInt("starting_chips_at_start", 5000)
+            .putInt("round_length_at_start", 20)
+            .commit()
+        context.getSharedPreferences("tournament_prefs", Context.MODE_PRIVATE).edit()
+            .putBoolean("tournament_locked", true)
+            .commit()
+        newPreferences()
+
+        val viewModel = newViewModel()
+
+        assertTrue(viewModel.state.isFinished)
+        assertFalse(tournamentPreferences.getTournamentLocked())
+    }
+
+    @Test
+    fun `a restart keeps a running game locked and a paused one editable`() {
+        newViewModel().send(TimerIntent.ToggleTimer)
+        advanceSeconds(60)
+        val running = processDeathAndRelaunch(afterMillis = 60_000)
+        assertTrue(running.state.isRunning)
+        assertTrue(tournamentPreferences.getTournamentLocked())
+
+        running.send(TimerIntent.ToggleTimer)
+        processDeathAndRelaunch(afterMillis = 60_000)
+
+        assertFalse(tournamentPreferences.getTournamentLocked())
+    }
+
+    @Test
     fun `a reboot falls back to wall time`() {
         val viewModel = newViewModel()
         viewModel.send(TimerIntent.ToggleTimer)

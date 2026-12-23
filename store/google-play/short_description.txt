@@ -1,0 +1,1 @@
+Poker timer, payouts and settle-up for your Texas Hold'em home game. Offline.

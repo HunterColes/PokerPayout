@@ -365,10 +365,11 @@ These replace Android's live-clock notification and foreground service, which iO
   default) were made by Hunter on a paid ElevenLabs plan. Sources and licences: `docs/SOUNDS.md`, "Bundled audio".
 - **Only Trevor or Hunter can do:**
   1. Hunter: where `blind_level_up` came from, and whether his ElevenLabs plan on 2026-10-31 was a paid one.
-  2. Written permission to sell from Joshua Glenn and from Trevor, and Hunter's assignment to Fatline.
-  3. Hunter: add the iPhone wording to the live privacy page (it describes only Android) and put up a support page.
-  4. Paid or free on iPhone, and the price (recommended: CA$4.99 once, as on Play). Paid needs the Paid Apps Agreement.
-- 1 to 4 are needed before it is sold, not for internal testing.
+  2. Hunter: add the iPhone wording to the live privacy page (it describes only Android) and put up a support page.
+  3. Price, decided (Hunter, 2026-12-16): CA$4.99 once, the whole app, no Pro tier; the US is in the first launch (countries:
+     `store/listing.md`). Selling needs the Paid Apps Agreement,
+     with the seller's bank and tax details.
+- 1 and 2 are needed before it is sold, not for internal testing.
 - **On Android, not on iPhone (not built: Trevor's call).** The Play branch adds nothing else to port (API 36 and tablet changes). From
   before it: Run it out sideways; the cards' flip; Pause on the live clock outside the app; a note in Tools, with a button, when
   notifications are off; Reset to defaults before the clock starts; the Odds and Seat draw settings and the currency in backups.

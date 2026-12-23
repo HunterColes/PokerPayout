@@ -76,13 +76,13 @@ deal cards for hands you type, with no bets). Contests: None. Unrestricted web a
 Everything else: None. If a question reads so that Odds or a poker theme counts, say yes and take the higher rating.
 
 ## Price and availability
-Recommended, not decided: CA$4.99 once, as on Google Play. iPhone only: turn off Mac and Apple Vision Pro (untested there).
-Start with Canada; some countries restrict anything about poker. Selling needs the Paid Apps Agreement, with Fatline's bank and tax details.
+Decided (Hunter, 2026-12-16): CA$4.99 once for the whole app, as on Google Play. No Pro tier, now or later. iPhone only: turn off Mac and Apple Vision Pro (untested there).
+Countries, decided (Hunter, 2026-12-16): the United States, Canada and every other country except the EU's, mainland
+China and South Korea (their rules aren't checked).
+Drop any other country that objects. Selling needs the Paid Apps Agreement, with bank and tax details.
 
 ## Copyright
 2026 Fatline Technologies Limited
-
-Confirm after the rights are settled in writing (see PLAN.md, section 7).
 
 ## App privacy (the privacy label)
 "Do you or your third-party partners collect data from this app?" → **No, we do not collect data from this app.** The label then

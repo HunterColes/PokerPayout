@@ -12,6 +12,9 @@ unreleased #62, #65 and #71. Only the owner's release steps remain:
 
 Not checked for this version: the device tour and `release.sh --repro-check` on the merged code.
 Open: a deal can't be recorded in the Bank, so History keeps the structure's amounts.
+Since 2026-12-27: the Bank says what is collected but not paid out (food, house rake; a public report of
+"$125 against a $100 pool"). A report that the Bank resets after the app is killed did not reproduce on
+the published 1.4.28 (emulator, API 34).
 
 Before that (2026-11-02): v1.4.28 (69) is published on GitHub
 (https://github.com/HunterColes/PokerPayout/releases/tag/v1.4.28), carrying the 1.4.27 polish wave;

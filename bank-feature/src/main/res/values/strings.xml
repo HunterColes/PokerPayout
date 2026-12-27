@@ -52,6 +52,10 @@
     <!-- Money summary -->
     <string name="bank_collected">Collected</string>
     <string name="bank_paid_out">Paid out</string>
+    <!-- Under the meters, when what is collected is more than what is paid out: %1$s is the whole amount -->
+    <string name="bank_includes_food">%1$s includes %2$s food, not paid out</string>
+    <string name="bank_includes_rake">%1$s includes %2$s house rake, not paid out</string>
+    <string name="bank_includes_food_and_rake">%1$s includes %2$s food and %3$s house rake, not paid out</string>
     <string name="bank_breakdown">Breakdown</string>
 
     <!-- Column header and sections -->

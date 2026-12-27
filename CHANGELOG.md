@@ -17,6 +17,9 @@ F-Droid) only when it has a tag. Published versions link to their release notes.
   A clock that has run out no longer leaves the payouts locked.
 - **Bank:** the menu has "Everyone has bought in" (one Undo takes it back). Once someone has won,
   the old rebuy note goes, and when everyone is paid it says where to save the night, until it is saved.
+- **Bank:** when food or a house rake is part of what is collected, a line under the meters says so
+  ("$125 includes $25 food, not paid out"): a new game starts with $5 food, so the Bank's total is more
+  than the prize pool.
 - **Split the prizes:** under the players, the chips typed against the chips sold tonight, so a
   miscounted stack shows before anyone agrees to a deal.
 - **Payouts:** when whole percentages don't add up to 100 (50, 29, 22) they show to the tenth, and add

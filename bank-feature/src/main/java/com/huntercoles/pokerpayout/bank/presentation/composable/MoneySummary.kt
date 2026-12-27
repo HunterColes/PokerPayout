@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -23,6 +25,7 @@ import com.huntercoles.pokerpayout.core.design.components.PokerButtonSize
 import com.huntercoles.pokerpayout.core.design.components.PokerButtonVariant
 import com.huntercoles.pokerpayout.core.design.icons.MoneyIcons
 import com.huntercoles.pokerpayout.core.design.icons.PokerIcons
+import com.huntercoles.pokerpayout.core.utils.FormatUtils.formatMoney
 
 /**
  * The money at a glance (S5 v2): Collected (paid in against the whole pool) and Paid out (against
@@ -59,6 +62,7 @@ internal fun MoneySummary(
                 modifier = Modifier.weight(1f),
             )
         }
+        NotPaidOutNote(state)
         if (state.offersSettleUp) {
             val payments = state.settleUp?.transfers?.size ?: 0
             PokerButton(
@@ -88,6 +92,28 @@ internal fun MoneySummary(
             )
         }
     }
+}
+
+/**
+ * Why the box takes more than it pays out: the food and the house rake are part of what is collected
+ * (a new game starts with $5 food, so "$125 to collect" sits beside a $100 prize pool). Nothing
+ * without either.
+ */
+@Composable
+private fun NotPaidOutNote(state: BankUiState) {
+    val food = state.pool.foodCents
+    val rake = state.pool.rakeCents
+    if (food <= 0L && rake <= 0L) return
+    val total = formatMoney(state.totalPoolCents)
+    Text(
+        text = when {
+            rake <= 0L -> stringResource(R.string.bank_includes_food, total, formatMoney(food))
+            food <= 0L -> stringResource(R.string.bank_includes_rake, total, formatMoney(rake))
+            else -> stringResource(R.string.bank_includes_food_and_rake, total, formatMoney(food), formatMoney(rake))
+        },
+        style = MaterialTheme.typography.bodyMedium,
+        color = PokerColors.Chalk,
+    )
 }
 
 /** What the summary's two buttons open. */

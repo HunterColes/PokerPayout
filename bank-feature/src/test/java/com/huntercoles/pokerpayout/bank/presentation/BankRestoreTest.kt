@@ -17,6 +17,8 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -58,6 +60,27 @@ class BankRestoreTest {
     @Test
     fun `a night with late entries and re-entries comes back exactly after process death`() =
         playAndRestart(seed = 2026_1009_61L, nightsWithEntries)
+
+    /** Issue 89, step by step: a new game, the clock running, one out and two buy-ins in, then the app is killed. */
+    @Test
+    fun `buy-ins and knockouts survive the app being killed while the clock runs`() {
+        val kit = BankTestKit(testDispatcher)
+        kit.timerPreferences.setHasTimerStarted(true)
+        kit.timerPreferences.setTimerRunning(true)
+        kit.clock.at(level = 1)
+        val viewModel = kit.newViewModel()
+        with(kit) {
+            viewModel.send(BankIntent.BuyInToggled(1), BankIntent.BuyInToggled(2), BankIntent.KnockOut(5, 1))
+        }
+        val before = viewModel.uiState.value
+
+        val after = kit.restartProcess().uiState.value
+
+        assertEquals(before.saved(), after.saved())
+        assertEquals(5_000L, after.totalPaidInCents)
+        assertTrue(after.players.single { it.id == 5 }.out)
+        kit.clear()
+    }
 
     private fun playAndRestart(seed: Long, gen: Arb<Night>) =
         forAll(seed = seed, iterations = 50, gen = gen) { night ->

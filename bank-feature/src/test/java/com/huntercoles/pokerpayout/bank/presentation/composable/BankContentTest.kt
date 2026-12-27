@@ -36,6 +36,7 @@ import com.huntercoles.pokerpayout.bank.presentation.Purchase
 import com.huntercoles.pokerpayout.core.design.PokerTheme
 import com.huntercoles.pokerpayout.core.domain.history.NightResults
 import com.huntercoles.pokerpayout.core.domain.history.SavedNight
+import com.huntercoles.pokerpayout.core.domain.model.HouseRake
 import com.huntercoles.pokerpayout.core.domain.usecase.CalculatePayoutsUseCase
 import com.huntercoles.pokerpayout.core.domain.usecase.SettleTournamentUseCase
 import com.huntercoles.pokerpayout.core.domain.settle.Transfer
@@ -92,6 +93,36 @@ class BankContentTest {
     }
 
     private fun cell(description: String) = compose.onNodeWithContentDescription(description).performScrollTo()
+
+    /** Issue 88: a new game's $5 food is in what the Bank collects, not in the prize pool; the screen says so. */
+    @Test
+    fun aNewGamesBankSaysTheFoodIsInWhatItCollects() {
+        show(kit.newViewModel().uiState.value)
+        compose.onNodeWithText("$125 includes $25 food, not paid out").assertExists()
+    }
+
+    @Test
+    fun theBankSaysWhatTheRakeAndFoodComeTo() {
+        kit.configure(players = 5, buyIn = 20.0, food = 5.0)
+        kit.tournamentPreferences.setRake(HouseRake.of(1_000))
+        show(kit.newViewModel().uiState.value)
+        compose.onNodeWithText("$125 includes $25 food and $10 house rake, not paid out").assertExists()
+    }
+
+    @Test
+    fun aRakeAloneIsNamedToo() {
+        kit.configure(players = 5, buyIn = 20.0)
+        kit.tournamentPreferences.setRake(HouseRake.of(1_000))
+        show(kit.newViewModel().uiState.value)
+        compose.onNodeWithText("$100 includes $10 house rake, not paid out").assertExists()
+    }
+
+    @Test
+    fun withNoFoodOrRakeThereIsNothingToExplain() {
+        kit.configure(players = 5, buyIn = 20.0)
+        show(kit.newViewModel().uiState.value)
+        compose.onAllNodesWithText("not paid out", substring = true).assertCountEquals(0)
+    }
 
     @Test
     fun theHeaderNamesEveryColumnAndLocksTheClosedOnes() {
